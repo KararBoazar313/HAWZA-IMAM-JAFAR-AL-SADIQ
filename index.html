@@ -55,11 +55,12 @@ async function checkForAppUpdate(){
     const base="https://kararboazar313.github.io/HAWZA-IMAM-JAFAR-AL-SADIQ/";
     const opts={cache:"no-store",headers:{"Cache-Control":"no-cache"}};
     const [localRes,latestRes]=await Promise.all([
-      fetch("./version.json?local="+Date.now(),opts),
+      fetch("./version.json?local="+Date.now(),opts).catch(()=>null),
       fetch(base+"version.json?latest="+Date.now(),opts)
     ]);
-    if(!localRes.ok||!latestRes.ok)return;
-    const local=await localRes.json(),latest=await latestRes.json();
+    if(!latestRes.ok)return;
+    const local=localRes&&localRes.ok?await localRes.json():{versionCode:0,version:"قديم"};
+    const latest=await latestRes.json();
     if(Number(latest.versionCode)>Number(local.versionCode)){
       $("updateText").textContent="الإصدار "+latest.version+" متاح الآن. بياناتك تبقى محفوظة عند تثبيت التحديث فوق النسخة الحالية.";
       $("updateLink").href=latest.androidDownloadUrl||"https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk";
