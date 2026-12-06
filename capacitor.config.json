@@ -1,0 +1,8 @@
+{
+  "appId": "com.kararboazar313.hawza.jafarsadiq",
+  "appName": "حوزة الإمام جعفر الصادق",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}
