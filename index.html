@@ -15,6 +15,7 @@
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><b>حوزة الإمام جعفر الصادق (عليه السلام)</b><small>منظومة الدراسة الحوزوية الإلكترونية</small></div></div><div class="top-actions"><button class="langbtn" onclick="toggleLanguage()" id="langBtn">فارسی</button><button class="iconbtn" onclick="showPage('about')">ⓘ عن الحوزة</button></div></header>
+<div id="updateBanner" class="hidden" style="margin:12px auto;max-width:1450px;padding:13px 17px;border-radius:16px;background:#e6f4ee;border:1px solid #b8ddd0;color:#164b42;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap"><div><b>يتوفر تحديث جديد للحوزة</b><div id="updateText" style="font-size:11px;margin-top:5px">حدّث التطبيق للحصول على آخر التحسينات.</div></div><a id="updateLink" class="btn primary" href="https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk" target="_blank" rel="noopener">تحديث الآن</a></div>
 <div id="loginScreen" class="login-wrap"><div class="login-card"><div class="login-logo">✦</div><h1 style="font-size:23px;color:var(--deep);margin:0 0 8px">مرحباً بك في الحوزة</h1><p class="muted">بوابتك التعليمية لمتابعة الدروس والبحوث والحضور والتواصل العلمي.</p><div class="rolechoices"><button class="rolechoice selected" data-role="student" onclick="chooseRole('student')"><span>🎓</span>طالب</button><button class="rolechoice" data-role="teacher" onclick="chooseRole('teacher')"><span>📚</span>أستاذ</button><button class="rolechoice" data-role="admin" onclick="chooseRole('admin')"><span>🛡️</span>إدارة</button></div><div class="field"><label>الرمز التعريفي الصادر من الإدارة</label><input id="loginCode" placeholder="مثال: HZ-0001" autocomplete="off"></div><button class="btn primary" style="width:100%;padding:14px" onclick="demoLogin()">الدخول إلى المنظومة ←</button><p class="muted" style="font-size:10px;margin-top:15px">هذه معاينة للواجهات فقط. لا تُدخل رموزاً أو بيانات حقيقية؛ تسجيل الدخول الفعلي سيُفعّل بعد ربط الخادم.</p><div class="tag" style="margin-top:5px">نسخة تصميم تجريبية</div></div><div class="footer">إعداد التطبيق: الشيخ كرار بوعذار</div></div>
 <div id="workspace" class="layout hidden"><aside class="sidebar"><div class="side-title">القائمة الرئيسية</div><nav class="navlist" id="sideNav"></nav><div class="side-bottom">✦ حوزة الإمام جعفر الصادق (ع)<br>منظومة تعليمية خاصة بطلاب وأساتذة الحوزة.</div></aside><main class="main"><div class="pagehead"><div><h1 id="pageTitle">الرئيسية</h1><p id="pageSub">نظرة عامة على نشاطك الدراسي</p></div><div class="date" id="todayDate"></div></div><section id="pageContent"></section><div class="footer">حوزة الإمام جعفر الصادق (عليه السلام) · إعداد التطبيق: الشيخ كرار بوعذار</div></main></div>
 <nav id="mobileNav" class="mobilebar hidden"></nav></div>
@@ -48,4 +49,24 @@ $("pageContent").innerHTML=h||'<div class="card c12 empty">هذه الواجهة
 function cardInside(a,b){return '<div class="listrow"><div style="flex:1;font-size:11px">'+a+'</div><b>'+b+'</b></div>'}
 function toast(s){let e=document.createElement("div");e.className="toast";e.textContent=s;document.body.appendChild(e);setTimeout(()=>e.remove(),2600)}
 function toggleLanguage(){lang=lang==="ar"?"fa":"ar";$("langBtn").textContent=lang==="ar"?"فارسی":"العربية";document.documentElement.lang=lang;toast(lang==="fa"?"پیش‌نمایش فارسی به‌زودی تکمیل می‌شود":"تم اختيار العربية")}
+
+async function checkForAppUpdate(){
+  try{
+    const base="https://kararboazar313.github.io/HAWZA-IMAM-JAFAR-AL-SADIQ/";
+    const opts={cache:"no-store",headers:{"Cache-Control":"no-cache"}};
+    const [localRes,latestRes]=await Promise.all([
+      fetch("./version.json?local="+Date.now(),opts),
+      fetch(base+"version.json?latest="+Date.now(),opts)
+    ]);
+    if(!localRes.ok||!latestRes.ok)return;
+    const local=await localRes.json(),latest=await latestRes.json();
+    if(Number(latest.versionCode)>Number(local.versionCode)){
+      $("updateText").textContent="الإصدار "+latest.version+" متاح الآن. بياناتك تبقى محفوظة عند تثبيت التحديث فوق النسخة الحالية.";
+      $("updateLink").href=latest.androidDownloadUrl||"https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk";
+      $("updateBanner").classList.remove("hidden");
+      $("updateBanner").style.display="flex";
+    }
+  }catch(e){/* Offline or first launch: keep the app usable. */}
+}
+checkForAppUpdate();
 </script></body></html>
