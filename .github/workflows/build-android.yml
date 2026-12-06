@@ -82,6 +82,34 @@ jobs:
           echo "$BADGING" | grep -F "package: name='com.kararboazar313.hawza.jafarsadiq'"
           echo "$BADGING" | grep -F "launchable-activity:"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Install and launch on Android 6.0 (minimum supported)
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 23
+          target: default
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          disable-animations: true
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.kararboazar313.hawza.jafarsadiq -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb shell dumpsys activity activities | grep -F com.kararboazar313.hawza.jafarsadiq
+      - name: Install and launch on Android 15
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_2
+          emulator-boot-timeout: 900
+          disable-animations: true
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.kararboazar313.hawza.jafarsadiq -c android.intent.category.LAUNCHER 1
+            sleep 8
+            adb shell dumpsys activity activities | grep -F com.kararboazar313.hawza.jafarsadiq
       - name: Prepare release APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Hawza-Jafar-Sadiq.apk
       - name: Publish Android release
