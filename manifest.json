@@ -1,1 +1,1 @@
-{"name":"حوزة الإمام جعفر الصادق","short_name":"حوزة الصادق","start_url":"./","display":"standalone","background_color":"#edf7f5","theme_color":"#092f36","lang":"ar","dir":"rtl","icons":[]}
+{"name":"حوزة الإمام جعفر الصادق (عليه السلام)","short_name":"حوزة الصادق","start_url":"./","scope":"./","display":"standalone","background_color":"#edf7f5","theme_color":"#092f36","lang":"ar","dir":"rtl","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
