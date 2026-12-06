@@ -22,8 +22,7 @@ jobs:
       - name: Publish version metadata and release APK
         shell: bash
         run: |
-          VERSION="1.0.${GITHUB_RUN_NUMBER}"
-          node -e 'const fs=require("fs"); const version=process.env.VERSION; fs.writeFileSync("version.json", JSON.stringify({version,versionCode:Number(process.env.GITHUB_RUN_NUMBER),androidDownloadUrl:"https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk",minimumSupportedVersion:"1.0.0"},null,2)+"\\n")' 
+          node -e 'const fs=require("fs"); const run=Number(process.env.GITHUB_RUN_NUMBER); const version="1.0."+run; fs.writeFileSync("version.json", JSON.stringify({version,versionCode:run,androidDownloadUrl:"https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk",minimumSupportedVersion:"1.0.0"},null,2)+String.fromCharCode(10))'
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add version.json
