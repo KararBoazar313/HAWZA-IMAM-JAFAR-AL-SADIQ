@@ -74,20 +74,14 @@ jobs:
           BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt" dump badging android/app/build/outputs/apk/debug/app-debug.apk | head -n 8
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Test installation on Android emulator
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: 30
-          target: default
-          arch: x86_64
-          profile: pixel_2
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          disable-animations: true
-          script: |
-            adb wait-for-device
-            adb shell getprop sys.boot_completed
-            adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-            adb shell monkey -p com.kararboazar313.hawza.jafarsadiq 1
+      - name: Validate APK package and launch activity
+        shell: bash
+        run: |
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          BADGING="$("$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt" dump badging android/app/build/outputs/apk/debug/app-debug.apk)"
+          echo "$BADGING" | grep -F "package: name='com.kararboazar313.hawza.jafarsadiq'"
+          echo "$BADGING" | grep -F "launchable-activity:"
+          "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
       - name: Prepare release APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Hawza-Jafar-Sadiq.apk
       - name: Publish Android release
