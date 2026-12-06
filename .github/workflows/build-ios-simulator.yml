@@ -28,8 +28,12 @@ jobs:
         run: npx cap add ios
       - name: Sync iOS project
         run: npx cap sync ios
+      - name: Install CocoaPods
+        run: |
+          cd ios/App
+          pod install
       - name: Build for simulator
-        run: xcodebuild -project ios/App/App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
+        run: xcodebuild -workspace ios/App/App.xcworkspace -scheme App -sdk iphonesimulator -configuration Debug -derivedDataPath build CODE_SIGNING_ALLOWED=NO
       - name: Package simulator app
         run: cd build/Build/Products/Debug-iphonesimulator && zip -r "$GITHUB_WORKSPACE/Hawza-iOS-Simulator.zip" App.app
       - name: Upload simulator build
@@ -37,3 +41,4 @@ jobs:
         with:
           name: hawza-ios-simulator-build
           path: Hawza-iOS-Simulator.zip
+          if-no-files-found: error
