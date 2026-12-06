@@ -1,4 +1,6 @@
 name: Build Android APK
+permissions:
+  contents: write
 on:
   workflow_dispatch:
   push:
@@ -17,6 +19,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Publish version metadata and release APK
+        shell: bash
+        run: |
+          VERSION="1.0.${GITHUB_RUN_NUMBER}"
+          node -e 'const fs=require("fs"); const version=process.env.VERSION; fs.writeFileSync("version.json", JSON.stringify({version,versionCode:Number(process.env.GITHUB_RUN_NUMBER),androidDownloadUrl:"https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk",minimumSupportedVersion:"1.0.0"},null,2)+"\\n")' 
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add version.json
+          git diff --cached --quiet || (git commit -m "Update app release version metadata" && git push)
+        env:
+          VERSION: ${{ github.run_number }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -43,6 +56,15 @@ jobs:
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
+      - name: Prepare release APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Hawza-Jafar-Sadiq.apk
+      - name: Publish Android release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: Hawza Android v1.0.${{ github.run_number }}
+          make_latest: true
+          files: Hawza-Jafar-Sadiq.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
