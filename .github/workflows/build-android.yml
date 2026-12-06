@@ -28,10 +28,18 @@ jobs:
         run: npm install
       - name: Prepare web app
         run: npm run copy:web
+      - name: Restore stable Android debug signing key
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: hawza-android-debug-signing-v1
       - name: Generate Android project
         run: npx cap add android
       - name: Sync Android project
         run: npx cap sync android
+      - name: Set Android version code
+        working-directory: android
+        run: sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/" app/build.gradle
       - name: Build debug APK
         working-directory: android
         run: ./gradlew assembleDebug
