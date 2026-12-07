@@ -45,6 +45,71 @@ body{background:radial-gradient(ellipse at 85% 0%,#e5f2f1 0,transparent 34%),var
 @keyframes pageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:650px){.login-wrap{margin:18px auto}.login-card{padding:24px 19px;border-radius:24px}.rolechoices{gap:7px}.rolechoice{min-height:88px}.hero{box-shadow:0 12px 28px #082f4320}.main{padding-top:14px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* Hawza mobile-first redesign — 2026 */
+:root{--deep:#071f32;--blue:#126b78;--cyan:#5fd0bb;--mint:#e8faf4;--bg:#f4f8fb;--paper:#fff;--ink:#142f42;--muted:#758b9b;--line:#e4edf2;--shadow:0 18px 50px #08283b12;--radius:25px}
+html{background:var(--bg)}body{font-family:"Segoe UI",Tahoma,sans-serif;background:radial-gradient(ellipse at 90% -8%,#d9f4ed 0,transparent 34%),radial-gradient(ellipse at 0% 50%,#e8f0fb 0,transparent 30%),#f4f8fb;color:var(--ink)}
+.top{height:72px;padding:0 max(16px,calc((100vw - 1380px)/2));background:#f9fcfdf2;border-bottom:1px solid #e4edf0;box-shadow:0 8px 30px #102f4010}
+.logo,.login-logo{background:linear-gradient(145deg,#061e32,#0e596e 65%,#4bb7a4);border:1px solid #ffffff25;box-shadow:0 12px 30px #0a40552b}
+.brand b{font-size:14px;letter-spacing:-.4px}.brand small{letter-spacing:.15px}
+.layout{max-width:1440px;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 72px)}
+.sidebar{background:#f9fcfdf0;border-left:1px solid #e4edf0;padding:24px 16px}
+.side-title{font-weight:800;color:#9aaeb8;letter-spacing:.5px}
+.navitem{border-radius:16px;padding:13px 14px;min-height:48px;font-weight:650;color:#637c8b}
+.navitem.active{background:linear-gradient(115deg,#071f32,#10576b);box-shadow:0 12px 24px #082d4326}
+.main{padding:30px;max-width:1200px;width:100%;margin-inline:auto}
+.pagehead{margin-bottom:24px}.pagehead h1{font-size:26px;letter-spacing:-.8px}.pagehead p{font-size:13px}
+.hero{border-radius:30px;padding:30px;background:radial-gradient(circle at 8% 12%,#ffffff24,transparent 28%),linear-gradient(120deg,#061e32 0%,#0b4b60 62%,#147f7a 100%);box-shadow:0 22px 55px #062d432b}
+.hero h2{font-size:25px;letter-spacing:-.7px}.hero p{font-size:13px;max-width:650px}
+.grid{gap:17px}.card{border-radius:25px;border:1px solid #e6eef2;box-shadow:0 14px 36px #0b30400a;padding:21px}
+.card h3{font-size:15px;letter-spacing:-.2px}.stat strong{font-size:30px}
+.btn{border-radius:15px;font-weight:700;font-size:12px;padding:12px 17px}.btn.primary{background:linear-gradient(110deg,#08283d,#126b78 70%,#25968a);box-shadow:0 10px 24px #0b526322}
+.tag{padding:7px 11px}.listrow{padding:15px 0}.listicon{width:43px;height:43px;border-radius:15px}
+.field input,.field textarea,.field select{border-radius:15px;min-height:46px;background:#fbfdff}
+.login-wrap{max-width:590px;margin:36px auto}.login-card{border-radius:32px;padding:34px;box-shadow:0 30px 90px #08283b18}
+.login-card h1{letter-spacing:-.7px}.rolechoice{border-radius:20px;min-height:100px}
+.mobilebar{display:none}
+.dashboard-greeting{display:flex;align-items:center;justify-content:space-between;gap:12px;color:white}
+.dashboard-greeting .greeting-mark{width:58px;height:58px;border-radius:20px;display:grid;place-items:center;background:#ffffff19;border:1px solid #ffffff25;font-size:26px}
+.lesson-focus{position:relative;overflow:hidden;background:linear-gradient(135deg,#fff,#f1fbf8);border:1px solid #dcefe9}
+.lesson-focus:after{content:"";position:absolute;inset:auto -35px -80px auto;width:190px;height:190px;border-radius:50%;border:1px solid #0e88751b;box-shadow:0 0 0 22px #0e887508,0 0 0 48px #0e887505}
+.lesson-time{font-size:12px;color:#0c8074;font-weight:800}
+.lesson-title{font-size:22px;font-weight:900;color:#082c3e;margin:8px 0}
+.pill-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:30px;padding:8px 11px;background:#edf5f7;color:#416171;font-size:10px;font-weight:700}
+.room-shell{background:linear-gradient(145deg,#071f32,#0b4356);color:#fff;border-radius:28px;padding:20px;min-height:320px;position:relative;overflow:hidden}
+.room-shell:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #ffffff16;border-radius:50%;left:-90px;top:-110px;box-shadow:0 0 0 30px #ffffff08,0 0 0 65px #ffffff05}
+.room-head{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
+.room-people{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px;position:relative}
+.person-tile{background:#ffffff12;border:1px solid #ffffff1b;border-radius:19px;padding:15px 8px;text-align:center;min-height:105px;display:grid;place-items:center;align-content:center;gap:7px}
+.person-tile .face{width:42px;height:42px;border-radius:15px;background:#ffffff20;display:grid;place-items:center;font-size:19px}
+.person-tile small{font-size:10px;color:#d6e8ed}
+.room-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin-top:20px;position:relative}
+.room-controls button{border:1px solid #ffffff2b;background:#ffffff17;color:#fff;border-radius:15px;padding:12px 15px;font-size:11px}
+.room-controls button.primary-room{background:#58b9aa;color:#082d38;border-color:#58b9aa;font-weight:800}
+.section-label{font-size:11px;font-weight:900;color:#8aa0ad;letter-spacing:.5px;margin:18px 2px 10px}
+.admin-form{background:#f7fbfc;border:1px solid #e4eef1;border-radius:20px;padding:16px}
+.admin-form .field{margin:8px 0}
+.quick-action{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #e8eff2;border-radius:18px;background:#fff;text-align:right;color:var(--ink);width:100%;margin:8px 0}
+.quick-action .qa-icon{width:42px;height:42px;border-radius:14px;background:#eaf6f3;display:grid;place-items:center;font-size:19px}
+.quick-action b{display:block;font-size:12px}.quick-action small{display:block;color:var(--muted);font-size:10px;margin-top:4px}
+.empty-state{border:1px dashed #d6e5e9;border-radius:20px;padding:24px;text-align:center;color:#8398a4;background:#fbfdfe;font-size:12px}
+@media(max-width:850px){.layout{grid-template-columns:220px 1fr}.main{padding:22px}.c3{grid-column:span 6}}
+@media(max-width:650px){
+ body{background:#f3f7fa}.top{height:64px;padding:0 13px}.brand{gap:9px}.brand b{font-size:11px}.brand small{font-size:9px}.logo{width:38px;height:38px;border-radius:14px}
+ .layout{display:block;min-height:calc(100dvh - 64px)}.sidebar{display:none}.main{padding:16px 13px 104px}
+ .pagehead{margin-bottom:16px}.pagehead h1{font-size:21px}.date{font-size:9px;padding:9px 10px}
+ .hero{border-radius:25px;padding:22px 20px;margin-bottom:15px}.hero h2{font-size:21px}.hero p{font-size:11px}
+ .grid{gap:12px}.card{padding:17px;border-radius:22px}.card h3{font-size:14px}
+ .c3,.c4,.c5,.c6,.c7,.c8{grid-column:span 12}
+ .mobilebar{display:flex;position:fixed;right:9px;left:9px;bottom:9px;z-index:25;border:1px solid #e1eaee;border-radius:22px;background:#ffffffed;backdrop-filter:blur(20px);padding:8px 5px calc(8px + env(safe-area-inset-bottom));box-shadow:0 12px 40px #08283b1c;justify-content:space-around;gap:2px}
+ .mobilebar button{flex:1;min-width:0;padding:5px 2px;border-radius:14px;font-size:8px;gap:3px}.mobilebar button.active{background:#e8f5f2;color:#0a6b69}.mobilebar span{font-size:18px}
+ .login-wrap{margin:14px auto}.login-card{padding:23px 18px;border-radius:27px}.rolechoices{gap:7px}.rolechoice{min-height:86px;border-radius:17px}
+ .room-shell{padding:16px;border-radius:23px}.room-people{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.person-tile{min-height:92px}
+ .lesson-title{font-size:19px}.dashboard-greeting .greeting-mark{width:48px;height:48px}
+ .admin-form{padding:13px}.tablewrap table{min-width:450px}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><b>حوزة الإمام جعفر الصادق (عليه السلام)</b><small>منظومة الدراسة الحوزوية الإلكترونية</small></div></div><div class="top-actions"><button class="langbtn" onclick="toggleLanguage()" id="langBtn">فارسی</button><button class="iconbtn" onclick="showPage('about')">ⓘ عن الحوزة</button></div></header>
@@ -106,4 +171,85 @@ async function checkForAppUpdate(){
   }catch(e){/* Offline or first launch: keep the app usable. */}
 }
 checkForAppUpdate();
+
+/* Role-aware academic workspace. Demo data is kept only on this device. */
+icons.classroom="◉"; labels.classroom="قاعة الدرس"; descriptions.classroom="الصف الدراسي والتفاعل أثناء المحاضرة";
+const originalNavItems=navItems;
+navItems=function(){
+ if(role==="student")return["home","schedule","classroom","lessons","attendance","reports","summaries","exams","library","messages","profile"];
+ if(role==="teacher")return["home","schedule","classroom","lessons","attendance","students","reports","summaries","exams","library","messages","profile"];
+ return["home","manage","students","schedule","classroom","lessons","attendance","reports","summaries","exams","library","messages","profile"];
+};
+const hawzaStore={get(k,d=[]){try{return JSON.parse(localStorage.getItem("hawza_"+k)||JSON.stringify(d))}catch(e){return d}},set(k,v){try{localStorage.setItem("hawza_"+k,JSON.stringify(v))}catch(e){} }};
+const seedLessons=[
+ {id:"L-01",title:"مدخل إلى الفقه",subject:"الفقه",teacher:"الأستاذ التجريبي",day:"اليوم",time:"08:30",group:3,stage:1,kind:"مباشر"},
+ {id:"L-02",title:"مباحث أصول الفقه",subject:"أصول الفقه",teacher:"الأستاذ التجريبي",day:"اليوم",time:"11:00",group:3,stage:1,kind:"صوتي"},
+ {id:"L-03",title:"العقائد",subject:"العقائد",teacher:"الأستاذ التجريبي",day:"غداً",time:"09:00",group:3,stage:1,kind:"مباشر"}
+];
+function dbLessons(){return hawzaStore.get("lessons",seedLessons)}
+function hEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function groupsOptions(){return Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">القسم '+(i+1)+'</option>').join("")}
+function tileStat(title,num,ico,sub){return '<div class="card c4"><div class="stat"><div><small>'+title+'</small><strong>'+num+'</strong><small>'+sub+'</small></div><div class="stat-icon">'+ico+'</div></div></div>'}
+function actionCard(ico,title,sub,fn){return '<button class="quick-action" onclick="'+fn+'"><span class="qa-icon">'+ico+'</span><span><b>'+title+'</b><small>'+sub+'</small></span></button>'}
+function lessonCard(l,buttonText="دخول الدرس"){return '<div class="card lesson-focus c12"><div class="lesson-time">◷ '+hEsc(l.day||"اليوم")+' · '+hEsc(l.time||"08:30")+'</div><div class="lesson-title">'+hEsc(l.title)+'</div><div class="muted">'+hEsc(l.subject||"مادة دراسية")+' · '+hEsc(l.teacher||"الأستاذ")+'</div><div class="pill-row"><span class="pill">القسم '+hEsc(l.group||3)+'</span><span class="pill">المرحلة '+hEsc(l.stage||1)+'</span><span class="pill">'+hEsc(l.kind||"درس")+'</span></div><div class="actions" style="margin-top:17px"><button class="btn primary" onclick="showPage(\'classroom\')">◉ '+buttonText+'</button><button class="btn soft" onclick="showPage(\'schedule\')">تفاصيل الجدول</button></div></div>'}
+function customHome(){
+ const lessons=dbLessons();const assigned=role==="admin"?lessons:lessons.filter(l=>Number(l.group||3)===3);
+ if(role==="student"){
+  const next=assigned[0]||seedLessons[0];
+  return '<div class="hero"><div class="dashboard-greeting"><div><span class="hero-tag">✦ مساحة الطالب · القسم 3</span><h2 style="margin-top:13px">حيّاك الله، '+hEsc(displayName)+'</h2><p>كل دروسك ومتابعتك العلمية بمكان واحد. رتّب يومك وابدأ من درس اليوم.</p></div><div class="greeting-mark">🎓</div></div></div><div class="grid">'+tileStat("دروس هذا الأسبوع",lessons.length,"▣","ضمن جدولك الدراسي")+tileStat("تقاريرك العلمية","—","▤","بانتظار ربط السجل")+tileStat("الحضور","—","✓","سجل الحصص")+'<div class="section-label c12">موعدك الدراسي</div>'+lessonCard(next)+ '<div class="card c6"><h3>مسارك العلمي</h3>'+row("📘","المرحلة الأولى","القسم الثالث · مجموعة الدراسة","نشط")+row("📝","الخلاصات العلمية","اكتب خلاصة الدرس وأرسلها للأستاذ","متابعة")+'</div><div class="card c6"><h3>متابعة سريعة</h3>'+actionCard("✓","تسجيل الحضور","أدخل رمز الحصة","showPage(\'attendance\')")+actionCard("✎","خلاصاتي","راجع ما كتبته","showPage(\'summaries\')")+actionCard("✉","الإشعارات","تنبيهات الحوزة","showPage(\'messages\')")+'</div></div>';
+ }
+ if(role==="teacher"){
+  return '<div class="hero"><div class="dashboard-greeting"><div><span class="hero-tag">✦ لوحة الأستاذ</span><h2 style="margin-top:13px">صباح العلم، '+hEsc(displayName)+'</h2><p>هنا صفوفك المكلّف بها، دروس اليوم، ومتابعة طلابك العلمية والحضور والتقارير.</p></div><div class="greeting-mark">📚</div></div></div><div class="grid">'+tileStat("الأقسام المكلّف بها","3","▦","من القسم 1 إلى 10")+tileStat("الطلاب","—","🎓","ضمن صفوفك")+tileStat("تقارير للمراجعة","—","▤","تقارير وخلاصات")+'<div class="section-label c12">حصصك القادمة</div>'+lessons.slice(0,2).map(l=>lessonCard(l,"فتح الصف")).join("")+'<div class="card c6"><h3>إشرافك الأكاديمي</h3>'+actionCard("♙","طلاب الصف","متابعة الطلاب المسجلين","showPage(\'students\')")+actionCard("▤","تقارير الطلاب","مراجعة أعمال الطلبة","showPage(\'reports\')")+actionCard("✎","الخلاصات","قراءة خلاصات الدروس","showPage(\'summaries\')")+'</div><div class="card c6"><h3>أدوات الأستاذ</h3>'+actionCard("＋","نشر درس","إضافة درس جديد لصفك","showPage(\'lessons\')")+actionCard("✓","إدارة الحضور","إعلان رمز حضور للدرس","showPage(\'attendance\')")+'</div></div>';
+ }
+ return '<div class="hero"><div class="dashboard-greeting"><div><span class="hero-tag">✦ مركز قيادة الحوزة</span><h2 style="margin-top:13px">مرحباً بك في الإدارة العليا</h2><p>إشراف شامل على الطلاب والأساتذة والأقسام والدروس والحضور. أضف المحتوى ونظّم المنظومة مباشرة من هنا.</p></div><div class="greeting-mark">🛡️</div></div></div><div class="grid">'+tileStat("الأقسام","10","▦","إدارة من 1 إلى 10")+tileStat("الطلاب","—","🎓","جميع المراحل")+tileStat("الأساتذة","—","📚","الحسابات والصلاحيات")+tileStat("الدروس المنشورة",lessons.length,"▣","ضمن نسخة المعاينة")+'<div class="card c12"><h3>مركز الإدارة السريع</h3>'+actionCard("＋","إضافة درس أو محاضرة","حدّد الأستاذ والمرحلة والقسم والموعد","showPage(\'manage\')")+actionCard("♙","إدارة الطلاب والأساتذة","إنشاء الحسابات وتوزيع الصلاحيات","showPage(\'students\')")+actionCard("✓","مراقبة الحضور","متابعة حضور الأقسام كلها","showPage(\'attendance\')")+'</div></div>';
+}
+const renderBase=render;
+render=function(k){
+ if(k==="home"){ $("pageContent").innerHTML=customHome();return; }
+ if(k==="classroom"){ $("pageContent").innerHTML=classroomHTML();return; }
+ if(k==="manage"&&role==="admin"){ $("pageContent").innerHTML=adminHTML();return; }
+ if(k==="students"&&role!=="student"){ $("pageContent").innerHTML=studentsHTML();return; }
+ if(k==="lessons"&&role!=="student"){ $("pageContent").innerHTML=teacherLessonsHTML();return; }
+ if(k==="reports"&&role!=="student"){ $("pageContent").innerHTML=reviewHTML("reports");return; }
+ if(k==="summaries"&&role!=="student"){ $("pageContent").innerHTML=reviewHTML("summaries");return; }
+ if(k==="attendance"&&role!=="student"){ $("pageContent").innerHTML=teacherAttendanceHTML();return; }
+ renderBase(k);
+};
+function classroomHTML(){
+ const canSpeak=role==="teacher"||role==="admin";
+ return '<div class="grid"><div class="card c12"><div class="room-shell"><div class="room-head"><div><div class="hero-tag">● الصف الدراسي · مباشر تجريبي</div><h2 style="margin:12px 0 4px;font-size:20px">حلقة الدرس العلمي</h2><div style="font-size:11px;color:#c5dbe2">المرحلة الأولى · القسم الثالث · الفقه</div></div><div class="tag" style="background:#d9fff1;color:#087363">الصف مفتوح</div></div><div class="room-people"><div class="person-tile"><div class="face">👨‍🏫</div><b style="font-size:11px">الأستاذ</b><small>مدير الجلسة</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">أنت</b><small>'+(role==="student"?"طالب · مستمع":"مشرف الصف")+'</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">طالب آخر</b><small>متصل تجريبياً</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">طالب آخر</b><small>متصل تجريبياً</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">طالب آخر</b><small>متصل تجريبياً</small></div><div class="person-tile"><div class="face">＋</div><b style="font-size:11px">بقية الصف</b><small>القسم الثالث</small></div></div><div class="room-controls"><button onclick="requestMedia(\'audio\')">🎙 تفعيل المايك</button><button onclick="requestMedia(\'video\')">▣ تفعيل الكاميرا</button><button class="primary-room" onclick="toast(\'الاتصال المرئي المباشر يحتاج خدمة اجتماعات وخادماً مخصصاً\')">بدء الاتصال</button></div></div></div><div class="card c6"><h3>مشاركة الصف</h3><p class="muted">تظهر أسئلة الطلبة ومشاركاتهم هنا. الأستاذ يتحكم بفتح المايك أو إغلاقه لكل طالب عند تفعيل الاتصال الحقيقي.</p><div class="field"><label>اكتب سؤالاً أو مشاركة</label><textarea placeholder="اكتب مشاركتك العلمية..." '+(role==="student"?"":"")+'></textarea></div><button class="btn primary" onclick="toast(\'المحادثة ستُربط بخادم الصف عند تفعيل النظام\')">إرسال المشاركة</button></div><div class="card c6"><h3>إدارة المشاركة</h3><p class="muted">'+(canSpeak?"بصفتك أستاذاً أو إدارة، تستطيع إدارة طلبات الكلام.":"الأستاذ وحده يمنح إذن التحدث داخل الدرس.")+'</p>'+(canSpeak?'<button class="btn soft" onclick="toast(\'واجهة التحكم بالصوت التجريبية\')">إدارة أذونات الكلام</button>':'<span class="tag gold">الميكروفون بإذن الأستاذ</span>')+'</div></div>';
+}
+function adminHTML(){
+ const ls=dbLessons();
+ return '<div class="grid"><div class="card c12"><h3>إضافة محتوى دراسي من داخل التطبيق</h3><p class="muted">الإدارة تضيف الدروس وتوزعها حسب المرحلة والقسم والأستاذ. هذه النسخة تحفظ الإضافات محلياً على هذا الجهاز فقط إلى أن نربط قاعدة البيانات المركزية.</p><div class="admin-form"><div class="field"><label>عنوان الدرس</label><input id="newLessonTitle" placeholder="مثلاً: شرح باب الطهارة"></div><div class="field"><label>المادة</label><select id="newLessonSubject"><option>الفقه</option><option>أصول الفقه</option><option>العقائد</option><option>علوم القرآن</option><option>المنطق</option><option>اللغة العربية</option></select></div><div class="grid"><div class="field c6"><label>المرحلة</label><select id="newLessonStage">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">المرحلة '+(i+1)+'</option>').join("")+'</select></div><div class="field c6"><label>القسم</label><select id="newLessonGroup">'+groupsOptions()+'</select></div></div><div class="grid"><div class="field c6"><label>اليوم</label><select id="newLessonDay"><option>اليوم</option><option>غداً</option><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></div><div class="field c6"><label>الوقت</label><input id="newLessonTime" type="time" value="09:00"></div></div><div class="field"><label>الأستاذ المسؤول</label><input id="newLessonTeacher" placeholder="اسم الأستاذ"></div><div class="field"><label>نوع الدرس</label><select id="newLessonKind"><option>مباشر</option><option>صوتي</option><option>مسجل</option></select></div><button class="btn primary" onclick="addLesson()">＋ نشر الدرس في الجدول</button></div></div><div class="card c12"><h3>الأقسام الدراسية</h3><div class="pill-row">'+Array.from({length:10},(_,i)=>'<span class="pill">القسم '+(i+1)+'</span>').join("")+'</div></div><div class="card c12"><h3>الدروس المضافة</h3>'+ls.map(l=>row("📘",hEsc(l.title),"المرحلة "+(l.stage||1)+" · القسم "+(l.group||3)+" · "+hEsc(l.teacher||"الأستاذ"),hEsc(l.time||"—"))).join("")+'</div></div>';
+}
+function addLesson(){
+ const title=$("newLessonTitle")?.value.trim();if(!title){toast("اكتب عنوان الدرس أولاً");return;}
+ const ls=dbLessons();ls.unshift({id:"L-"+Date.now(),title,subject:$("newLessonSubject").value,stage:Number($("newLessonStage").value),group:Number($("newLessonGroup").value),day:$("newLessonDay").value,time:$("newLessonTime").value,teacher:$("newLessonTeacher").value.trim()||"يحدد لاحقاً",kind:$("newLessonKind").value});
+ hawzaStore.set("lessons",ls);toast("تمت إضافة الدرس في نسخة المعاينة على هذا الجهاز");showPage("manage");
+}
+function studentsHTML(){
+ const admin=role==="admin";
+ return '<div class="grid"><div class="card c12"><h3>'+(admin?"إدارة طلاب الحوزة وأساتذتها":"طلاب الصفوف المكلّف بها")+'</h3><p class="muted">'+(admin?"توزيع الطلبة والأساتذة على المراحل والأقسام من 1 إلى 10.":"تظهر لك بيانات طلاب الصفوف التابعة لك فقط.")+'</p><div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الدور</th><th>المرحلة</th><th>القسم</th><th>الحالة</th></tr></thead><tbody><tr><td>طالب تجريبي</td><td>طالب</td><td>الأولى</td><td>3</td><td><span class="tag">نشط</span></td></tr><tr><td>الأستاذ التجريبي</td><td>أستاذ</td><td>الأولى</td><td>1، 2، 3</td><td><span class="tag">نشط</span></td></tr></tbody></table></div></div>'+(admin?'<div class="card c12"><h3>إنشاء حساب حوزوي</h3><div class="admin-form"><div class="field"><label>الاسم</label><input id="newUserName" placeholder="الاسم الكامل"></div><div class="grid"><div class="field c6"><label>نوع الحساب</label><select id="newUserRole"><option value="student">طالب</option><option value="teacher">أستاذ</option></select></div><div class="field c6"><label>المرحلة</label><select id="newUserStage">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">المرحلة '+(i+1)+'</option>').join("")+'</select></div></div><div class="field"><label>القسم</label><select id="newUserGroup">'+groupsOptions()+'</select></div><button class="btn primary" onclick="addUser()">إنشاء حساب تجريبي</button></div></div>':"")+'</div>';
+}
+function addUser(){const name=$("newUserName").value.trim();if(!name){toast("اكتب اسم الحساب");return;}const users=hawzaStore.get("users",[]);users.push({name,role:$("newUserRole").value,stage:Number($("newUserStage").value),group:Number($("newUserGroup").value)});hawzaStore.set("users",users);toast("أضيف الحساب محلياً للمعاينة فقط");showPage("students")}
+function teacherLessonsHTML(){
+ const ls=dbLessons().filter(l=>role==="admin"||Number(l.group||3)===3);
+ return '<div class="grid"><div class="card c12"><h3>الدروس والصفوف</h3><p class="muted">الأستاذ ينشر محاضرته لمرحلته وقسمه، ويظهر الدرس تلقائياً في جدول الطلاب المعنيين بعد ربط النظام.</p>'+ls.map(l=>lessonCard(l,"فتح الصف")).join("")+'</div><div class="card c12"><h3>إضافة محاضرة صوتية أو مرفق</h3><div class="field"><label>عنوان المحاضرة</label><input id="teacherLessonTitle" placeholder="عنوان التسجيل"></div><div class="field"><label>ملف صوتي أو مستند</label><input type="file" accept="audio/*,.pdf,image/*"></div><button class="btn soft" onclick="toast(\'رفع الملفات والحفظ السحابي يتطلب تفعيل التخزين\')">اختيار ملف ورفعه</button></div></div>';
+}
+function reviewHTML(kind){
+ const isReport=kind==="reports";
+ return '<div class="grid"><div class="card c12"><h3>'+(isReport?"تقارير الطلاب":"خلاصات الطلاب العلمية")+'</h3><p class="muted">هذه المساحة مخصصة لمراجعة أعمال الطلبة وتدوين الملاحظات وإرجاعها للطالب. '+(role==="admin"?"الإدارة تتابع جميع الصفوف.":"تظهر أعمال طلاب الصفوف المسندة إليك.")+'</p><div class="empty-state">لا توجد سجلات فعلية بعد. عند ربط قاعدة البيانات ستظهر هنا تقارير وخلاصات الطلاب مع اسم الطالب والمرحلة والقسم وتاريخ الإرسال.</div></div></div>';
+}
+function teacherAttendanceHTML(){
+ return '<div class="grid"><div class="card c7"><h3>إدارة حضور الدرس</h3><p class="muted">أنشئ رمز حضور متغيراً للحصة، ثم اعرضه للطلاب. التحقق الفعلي ومنع مشاركة الرمز يحتاجان خادماً مركزياً.</p><div class="field"><label>الدرس</label><select><option>مدخل إلى الفقه</option><option>مباحث أصول الفقه</option></select></div><button class="btn primary" onclick="toast(\'سيتم إنشاء رمز حضور آمن بعد ربط الخادم\')">إنشاء رمز الحضور</button></div><div class="card c5"><h3>نطاق الإشراف</h3>'+row("▦","الأقسام","1 · 2 · 3","مكلّف بها")+row("🎓","الطلاب","طلاب صفوفك","متابعة")+'</div><div class="card c12"><h3>سجل الحضور والغياب</h3><div class="empty-state">سيظهر سجل كل طالب وتواريخ حضوره وغيابه هنا بعد تفعيل قاعدة البيانات.</div></div></div>';
+}
+async function requestMedia(kind){
+ try{
+  if(!navigator.mediaDevices?.getUserMedia){toast("إذن الكاميرا والمايك غير متاح في بيئة المعاينة هذه");return;}
+  const stream=await navigator.mediaDevices.getUserMedia(kind==="video"?{video:true,audio:false}:{audio:true});
+  stream.getTracks().forEach(t=>t.stop());
+  toast(kind==="video"?"تم منح إذن الكاميرا لهذه التجربة":"تم منح إذن المايك لهذه التجربة");
+ }catch(e){toast("لم يتم منح الإذن أو أن الجهاز لا يدعم هذه الميزة حالياً");}
+}
 </script></body></html>
