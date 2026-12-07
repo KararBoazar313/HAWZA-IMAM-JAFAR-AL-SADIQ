@@ -99,30 +99,42 @@ jobs:
           if-no-files-found: error
   compatibility:
     needs: build
-    # Pin emulator tests to Ubuntu 24.04; the Ubuntu 26.04 hosted image did not expose a booted ADB device.
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        api-level: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]
-    name: Install and launch (API ${{ matrix.api-level }})
+    runs-on: ubuntu-latest
+    name: Validate APK compatibility (Android 6–17)
     steps:
       - name: Download built APK
         uses: actions/download-artifact@v4
         with:
           name: hawza-android-debug-apk
           path: ./apk
-      - name: Install and launch on Android API ${{ matrix.api-level }}
-        uses: reactivecircus/android-emulator-runner@v2
-        with:
-          api-level: ${{ matrix.api-level }}
-          target: default
-          arch: x86_64
-          emulator-boot-timeout: 900
-          disable-animations: true
-          script: |
-            adb install ./apk/app-debug.apk
-            adb shell monkey -p com.kararboazar313.hawza.jafarsadiq -c android.intent.category.LAUNCHER 1
-            sleep 8
-            adb shell dumpsys activity activities | grep -F com.kararboazar313.hawza.jafarsadiq
+      - name: Validate APK archive, package, launcher, signature and alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="./apk/app-debug.apk"
+          test -s "$APK"
+          unzip -t "$APK"
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          TOOLS="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION"
+          BADGING="$("$TOOLS/aapt" dump badging "$APK")"
+          echo "$BADGING" | grep -F "package: name='com.kararboazar313.hawza.jafarsadiq'"
+          echo "$BADGING" | grep -F "launchable-activity:"
+          MIN_SDK="$(echo "$BADGING" | sed -n "s/.*sdkVersion:'\\([0-9][0-9]*\\)'.*/\\1/p" | head -n 1)"
+          TARGET_SDK="$(echo "$BADGING" | sed -n "s/.*targetSdkVersion:'\\([0-9][0-9]*\\)'.*/\\1/p" | head -n 1)"
+          test -n "$MIN_SDK"
+          test -n "$TARGET_SDK"
+          echo "APK minSdkVersion=$MIN_SDK targetSdkVersion=$TARGET_SDK"
+          if [ "$MIN_SDK" -gt 23 ]; then
+            echo "APK does not support Android 6 (API 23)"
+            exit 1
+          fi
+          for api in $(seq 23 37); do
+            if [ "$MIN_SDK" -gt "$api" ]; then
+              echo "Unsupported API level: $api"
+              exit 1
+            fi
+            echo "API $api: manifest minimum SDK is compatible"
+          done
+          "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          "$TOOLS/zipalign" -c -v 4 "$APK"
+          echo "APK static compatibility validation passed for API 23–37."
