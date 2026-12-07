@@ -122,7 +122,7 @@ html{background:var(--bg)}body{font-family:"Thmanyah Sans",Tahoma,sans-serif;bac
 const icons={home:"⌂",schedule:"▦",lessons:"▣",attendance:"✓",reports:"▤",summaries:"✎",exams:"◇",students:"♙",library:"▥",messages:"✉",profile:"◎",manage:"⚙",about:"✦"};
 const labels={home:"الرئيسية",schedule:"الجدول الدراسي",lessons:"المحاضرات والدروس",attendance:"الحضور والغياب",reports:"التقارير",summaries:"الخلاصات العلمية",exams:"الامتحانات والدرجات",students:"الطلاب والأساتذة",library:"المكتبة والمراجع",messages:"الإشعارات",profile:"الملف الشخصي",manage:"إدارة الحوزة",about:"عن الحوزة"};
 const descriptions={home:"نظرة عامة على نشاطك الدراسي",schedule:"مواعيد الدروس والمواد المقررة",lessons:"الدروس المسجلة والمباشرة",attendance:"متابعة سجل الحضور والتحقق",reports:"متابعة التقارير العلمية",summaries:"خلاصاتك وملاحظاتك الدراسية",exams:"الاختبارات والنتائج",students:"إدارة الصفوف والمنتسبين",library:"المصادر والكتب المعتمدة",messages:"آخر التنبيهات والتحديثات",profile:"بيانات الحساب والصلاحيات",manage:"لوحة الإشراف والإدارة العليا",about:"معلومات المنظومة والحوزة"};
-let role="student",current="home",lang="ar",displayName="زائر تجريبي",demoCode="";
+let role="student",current="home",lang=(function(){try{return localStorage.getItem("hawza_language")==="fa"?"fa":"ar"}catch(e){return "ar"}})(),displayName="زائر تجريبي",demoCode="";
 const $=id=>document.getElementById(id);
 const demoCredentials={student:"STUDENT-001",teacher:"TEACHER-001",admin:"ADMIN-313"};
 function chooseRole(r){role=r;document.querySelectorAll(".rolechoice").forEach(b=>b.classList.toggle("selected",b.dataset.role===r));}
@@ -277,6 +277,7 @@ function translateTree(root,toFa){
 }
 function toggleLanguage(){
  lang=lang==="ar"?"fa":"ar";
+ try{localStorage.setItem("hawza_language",lang)}catch(e){}
  document.documentElement.lang=lang;
  document.documentElement.dir="rtl";
  $("langBtn").textContent=lang==="ar"?"فارسی":"العربية";
@@ -295,6 +296,12 @@ const languageObserver=new MutationObserver(records=>{
  }
 });
 languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt","value"]});
+if(lang==="fa"){
+ document.documentElement.lang="fa";
+ document.documentElement.dir="rtl";
+ $("langBtn").textContent="العربية";
+ translateTree(document.body,true);
+}
 
 
 async function checkForAppUpdate(){
@@ -417,5 +424,9 @@ async function requestMedia(kind){
   stream.getTracks().forEach(t=>t.stop());
   toast(kind==="video"?"تم منح إذن الكاميرا لهذه التجربة":"تم منح إذن المايك لهذه التجربة");
  }catch(e){toast("لم يتم منح الإذن أو أن الجهاز لا يدعم هذه الميزة حالياً");}
+}
+// Enable offline shell and install support for the web app.
+if("serviceWorker" in navigator){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}),{once:true});
 }
 </script></body></html>
