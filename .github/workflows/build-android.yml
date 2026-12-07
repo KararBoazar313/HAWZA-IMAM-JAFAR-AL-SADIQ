@@ -99,10 +99,11 @@ jobs:
           if-no-files-found: error
   compatibility:
     needs: build
-    runs-on: ubuntu-latest
+    # Pin emulator tests to Ubuntu 24.04; the Ubuntu 26.04 hosted image did not expose a booted ADB device.
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         api-level: [23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37]
     name: Install and launch (API ${{ matrix.api-level }})
