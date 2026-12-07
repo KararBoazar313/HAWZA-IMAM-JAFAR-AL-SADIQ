@@ -246,20 +246,35 @@ const faDict={
 "متاح الآن. بياناتك تبقى محفوظة عند تثبيت التحديث فوق النسخة الحالية.":"اکنون در دسترس است. با نصب به‌روزرسانی روی نسخه فعلی، داده‌های شما حفظ می‌شود."
 };
 const faReverse=Object.fromEntries(Object.entries(faDict).map(([a,p])=>[p,a]));
+function replaceLanguageText(value,dict){
+ let result=value;
+ const keys=Object.keys(dict).sort((a,b)=>b.length-a.length);
+ for(const key of keys){
+  if(key && result.includes(key)) result=result.split(key).join(dict[key]);
+ }
+ return result;
+}
 function translateNode(node,toFa){
  const dict=toFa?faDict:faReverse;
  if(node.nodeType===Node.TEXT_NODE){
-  const raw=node.nodeValue, trimmed=raw.trim();
-  if(dict[trimmed]) node.nodeValue=raw.replace(trimmed,dict[trimmed]);
+  const before=node.nodeValue;
+  const after=replaceLanguageText(before,dict);
+  if(after!==before)node.nodeValue=after;
  }else if(node.nodeType===Node.ELEMENT_NODE){
-  for(const a of ["placeholder","title","aria-label","alt"]){
-   const v=node.getAttribute(a); if(v&&dict[v]) node.setAttribute(a,dict[v]);
+  for(const a of ["placeholder","title","aria-label","alt","value"]){
+   const v=node.getAttribute(a);
+   if(v){
+    const next=replaceLanguageText(v,dict);
+    if(next!==v)node.setAttribute(a,next);
+   }
   }
  }
 }
 function translateTree(root,toFa){
+ if(!root)return;
+ translateNode(root,toFa);
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_ELEMENT|NodeFilter.SHOW_TEXT);
- let n; while((n=walker.nextNode())) translateNode(n,toFa);
+ let n;while((n=walker.nextNode()))translateNode(n,toFa);
 }
 function toggleLanguage(){
  lang=lang==="ar"?"fa":"ar";
@@ -272,6 +287,7 @@ function toggleLanguage(){
 const languageObserver=new MutationObserver(records=>{
  if(lang!=="fa")return;
  for(const rec of records){
+  if(rec.type==="attributes"){translateNode(rec.target,true);continue;}
   for(const n of rec.addedNodes){
    if(n.nodeType===Node.TEXT_NODE)translateNode(n,true);
    else if(n.nodeType===Node.ELEMENT_NODE)translateTree(n,true);
@@ -279,7 +295,7 @@ const languageObserver=new MutationObserver(records=>{
   if(rec.type==="characterData")translateNode(rec.target,true);
  }
 });
-languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true});
+languageObserver.observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:["placeholder","title","aria-label","alt","value"]});
 
 
 async function checkForAppUpdate(){
