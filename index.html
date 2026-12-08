@@ -187,7 +187,7 @@ async function neonLogin(){
   const result=await window.hawzaClient.auth.signIn.email({email,password,rememberMe:true});
   currentAuthUser=result.data?.user;
   if(!currentAuthUser?.id)throw new Error("تعذر قراءة هوية الحساب.");
-  const pr=await window.hawzaClient.from("profiles").select("id,display_name,role,is_active,auth_user_id").eq("auth_user_id",currentAuthUser.id).maybeSingle();
+  const pr=await window.hawzaClient.from("profiles").select("id,display_name,role,is_active").eq("auth_user_id",currentAuthUser.id).maybeSingle();
   if(pr.error)throw pr.error;
   currentProfile=pr.data;
   if(!currentProfile||!currentProfile.is_active){await window.hawzaClient.auth.signOut();currentAuthUser=null;throw new Error("هذا الحساب غير مفعّل في سجل الحوزة. راجع الإدارة.")}
@@ -325,7 +325,7 @@ async function renderManagementPage(page){
  const api=window.hawzaClient;
  try{
   const results=await Promise.all([
-   api.from("profiles").select("id,display_name,role,email,phone,login_code,auth_user_id,is_active").order("created_at"),
+   api.rpc("admin_list_profiles"),
    api.from("hawza_classes").select("id,stage,name,is_active").order("stage"),
    api.from("teacher_assignments").select("id,class_id,teacher_id,subject"),
    api.from("schedules").select("id,class_id,teacher_id,title,subject,starts_at,ends_at,room_label,is_active").order("starts_at",{ascending:true}),
