@@ -128,6 +128,51 @@ function chooseRole(r){role=r;document.querySelectorAll(".rolechoice").forEach(b
 function useDemoCode(r){chooseRole(r);$("loginCode").value=demoCredentials[r];$("loginError").classList.add("hidden");$("loginCode").focus();}
 function demoLogin(){demoCode=$("loginCode").value.trim().toUpperCase();const expected=demoCredentials[role];if(!demoCode){$("loginError").textContent="اختَر رمز الحساب التجريبي أولاً."; $("loginError").classList.remove("hidden");return;}if(demoCode!==expected){$("loginError").textContent="الرمز لا يطابق نوع الحساب المختار. اختَر الحساب الصحيح من القائمة."; $("loginError").classList.remove("hidden");return;}$("loginError").classList.add("hidden");displayName=role==="student"?"الطالب التجريبي":role==="teacher"?"الأستاذ التجريبي":"مدير المنظومة";$("loginScreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("mobileNav").classList.remove("hidden");current="home";buildNav();showPage("home");}
 
+
+let currentProfile=null,currentAuthUser=null,cloudReady=false;
+function setLoginError(message){$("loginError").textContent=message;$("loginError").classList.remove("hidden")}
+async function neonLogin(){
+ const email=$("loginEmail").value.trim().toLowerCase(),password=$("loginPassword").value;
+ if(!email||!password){setLoginError("أدخل البريد الإلكتروني وكلمة المرور.");return}
+ if(!window.hawzaClient){setLoginError("الاتصال بقاعدة البيانات لم يكتمل بعد. حدّث الصفحة وحاول مجدداً.");return}
+ const btn=$("loginButton");btn.disabled=true;btn.textContent="جارٍ التحقق من الحساب…";$("loginError").classList.add("hidden");
+ try{
+  const result=await window.hawzaClient.auth.signIn.email({email,password,rememberMe:true});
+  currentAuthUser=result.data?.user;
+  if(!currentAuthUser?.id)throw new Error("تعذر قراءة هوية الحساب.");
+  const pr=await window.hawzaClient.from("profiles").select("id,display_name,role,is_active,auth_user_id").eq("auth_user_id",currentAuthUser.id).maybeSingle();
+  if(pr.error)throw pr.error;
+  currentProfile=pr.data;
+  if(!currentProfile||!currentProfile.is_active){await window.hawzaClient.auth.signOut();currentAuthUser=null;throw new Error("هذا الحساب غير مفعّل في سجل الحوزة. راجع الإدارة.")}
+  role=currentProfile.role;displayName=currentProfile.display_name||currentAuthUser.name||currentAuthUser.email;cloudReady=true;
+  await loadCloudWorkspace();
+  $("loginScreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("mobileNav").classList.remove("hidden");
+  buildNav();showPage("home");
+ }catch(error){setLoginError(error?.message||"تعذر تسجيل الدخول. تحقق من البيانات أو راجع إدارة الحوزة.")}
+ finally{btn.disabled=false;btn.textContent="الدخول الآمن إلى المنظومة ←"}
+}
+async function loadCloudWorkspace(){
+ if(!window.hawzaClient||!currentProfile)return;
+ const api=window.hawzaClient;
+ const [lr,cr]=await Promise.all([
+  api.from("lessons").select("id,title,subject,class_id,teacher_id,starts_at,status").order("starts_at",{ascending:true}),
+  api.from("hawza_classes").select("id,stage,name")
+ ]);
+ if(lr.error)throw lr.error;if(cr.error)throw cr.error;
+ const classes=new Map((cr.data||[]).map(x=>[x.id,x]));
+ const cloudLessons=(lr.data||[]).map(x=>{
+  const cl=classes.get(x.class_id)||{},d=x.starts_at?new Date(x.starts_at):null;
+  return {id:x.id,title:x.title,subject:x.subject||"مادة دراسية",teacher:"الأستاذ المكلّف",day:d?new Intl.DateTimeFormat("ar-IQ",{weekday:"long"}).format(d):"حسب الجدول",time:d?new Intl.DateTimeFormat("ar-IQ",{hour:"2-digit",minute:"2-digit"}).format(d):"—",stage:cl.stage||1,group:cl.stage||1,kind:x.status==="live"?"مباشر":"درس"};
+ });
+ hawzaStore.set("lessons",cloudLessons);
+}
+async function neonLogout(){
+ try{await window.hawzaClient?.auth.signOut()}catch(e){}
+ currentProfile=null;currentAuthUser=null;cloudReady=false;
+ $("workspace").classList.add("hidden");$("mobileNav").classList.add("hidden");$("loginScreen").classList.remove("hidden");
+ $("loginPassword").value="";$("loginEmail").value="";
+}
+
 function navItems(){if(role==="student")return["home","schedule","lessons","attendance","reports","summaries","exams","library","messages","profile"];if(role==="teacher")return["home","schedule","lessons","attendance","students","exams","library","messages","profile"];return["home","manage","students","schedule","lessons","attendance","reports","summaries","exams","library","messages","profile"]}
 function buildNav(){const html=navItems().map(k=>'<button class="navitem" data-page="'+k+'" onclick="showPage(\''+k+'\')"><span class="ni">'+icons[k]+'</span>'+labels[k]+'</button>').join("");$("sideNav").innerHTML=html;$("mobileNav").innerHTML=navItems().slice(0,5).map(k=>'<button data-page="'+k+'" onclick="showPage(\''+k+'\')"><span>'+icons[k]+'</span>'+labels[k]+'</button>').join("")}
 function showPage(k){current=k;$("pageTitle").textContent=labels[k]||k;$("pageSub").textContent=descriptions[k]||"";$("todayDate").textContent=new Intl.DateTimeFormat("ar-IQ",{weekday:"long",day:"numeric",month:"long"}).format(new Date());document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===k));render(k);window.scrollTo({top:0,behavior:"smooth"})}
@@ -428,4 +473,10 @@ async function requestMedia(kind){
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js",{scope:"./"}).catch(()=>{}),{once:true});
 }
+</script><script type="module">
+import { createClient } from "https://esm.sh/@neondatabase/neon-js";
+const dbUrl = "https://ep-wandering-wildflower-bhas2hdw.c-10.eu-central-1.aws.neon.tech/hawza";
+window.hawzaClient = createClient(dbUrl);
+const status = document.getElementById("connectionStatus");
+if(status) status.textContent = "الاتصال بقاعدة بيانات الحوزة جاهز. سجّل الدخول بحساب معتمد.";
 </script></body></html>
