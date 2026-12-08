@@ -704,6 +704,31 @@ async function visibleClasses(){
  const r=await window.hawzaClient.from("hawza_classes").select("id,stage,name").eq("is_active",true).order("stage");
  if(r.error)throw r.error;return r.data||[];
 }
+async function renderTeacherStudentsPage(){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل طلاب صفوفك…</div>';
+ if(role!=="teacher"||!cloudReady){root.innerHTML='<div class="card c12 empty">هذه الصفحة متاحة للأستاذ بعد تسجيل الدخول.</div>';return;}
+ try{
+  const api=window.hawzaClient,[mr,pr,cr,ar,rr]=await Promise.all([
+   api.from("class_memberships").select("student_id,class_id"),
+   api.from("profiles").select("id,display_name,role,is_active").eq("role","student"),
+   api.from("hawza_classes").select("id,stage,name"),
+   api.from("attendance").select("student_id,status"),
+   api.from("student_reports").select("student_id,status")
+  ]);
+  for(const r of [mr,pr,cr,ar,rr])if(r.error)throw r.error;
+  const profiles=new Map((pr.data||[]).map(x=>[x.id,x])),classes=new Map((cr.data||[]).map(x=>[x.id,x]));
+  const ids=[...new Set((mr.data||[]).map(x=>x.student_id))];
+  const rows=ids.map(id=>{
+   const p=profiles.get(id),members=(mr.data||[]).filter(x=>x.student_id===id),groups=members.map(m=>{const c=classes.get(m.class_id);return c?'المرحلة '+c.stage+' · '+c.name:'—'}).join("، ");
+   const present=(ar.data||[]).filter(x=>x.student_id===id&&x.status==="present").length;
+   const absent=(ar.data||[]).filter(x=>x.student_id===id&&x.status==="absent").length;
+   const pending=(rr.data||[]).filter(x=>x.student_id===id&&x.status==="submitted").length;
+   return '<tr><td>'+hEsc(p?.display_name||"طالب")+'</td><td>'+hEsc(groups)+'</td><td>'+present+'</td><td>'+absent+'</td><td>'+pending+'</td><td>'+(p?.is_active?'<span class="tag">نشط</span>':'<span class="tag gold">موقوف</span>')+'</td></tr>';
+  }).join("");
+  root.innerHTML='<div class="grid"><div class="card c12"><h3>طلاب المجموعات المكلّف بها</h3><p class="muted">لا تظهر لك إلا أسماء الطلاب المرتبطين بالمجموعات التي كُلّفت بتدريسها.</p><div class="tablewrap"><table><thead><tr><th>الطالب</th><th>المجموعة</th><th>حضور</th><th>غياب</th><th>أعمال للمراجعة</th><th>الحالة</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">لا يوجد طلاب في مجموعاتك حالياً.</td></tr>')+'</tbody></table></div></div></div>';
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل طلابك</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+
 async function renderAttendancePage(){
  const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل سجل الحضور…</div>';
  if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض الحضور.</div>';return;}
@@ -903,6 +928,7 @@ const renderBase=render;
 render=function(k){
  if(k==="home"){renderDashboard();return;}
  if(["manage","students","stages","program"].includes(k)&&["admin","owner"].includes(role)){renderManagementPage(k);return;}
+ if(k==="students"&&role==="teacher"){renderTeacherStudentsPage();return;}
  if(k==="classroom"){ $("pageContent").innerHTML=classroomHTML();return; }
  if(cloudReady&&k==="schedule"){ $("pageContent").innerHTML=cloudScheduleHTML();return; }
  if(k==="lessons"){renderLessonsPage();return;}
