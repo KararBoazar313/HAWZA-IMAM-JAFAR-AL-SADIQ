@@ -362,9 +362,9 @@ async function setProfileActive(id,active){
 }
 async function editProfile(id){
  if(!["admin","owner"].includes(role)||!cloudReady)return;
- try{const q=await window.hawzaClient.from("profiles").select("display_name,phone").eq("id",id).single();if(q.error)throw q.error;
-  const name=prompt("الاسم الكامل",q.data.display_name);if(name===null)return;
-  const phone=prompt("رقم الهاتف (اختياري)",q.data.phone||"");if(phone===null)return;
+ try{const q=await window.hawzaClient.rpc("admin_list_profiles");if(q.error)throw q.error;const profile=(q.data||[]).find(x=>x.id===id);if(!profile)throw new Error("الحساب غير موجود أو لا تملك صلاحية عرضه");
+  const name=prompt("الاسم الكامل",profile.display_name);if(name===null)return;
+  const phone=prompt("رقم الهاتف (اختياري)",profile.phone||"");if(phone===null)return;
   const r=await window.hawzaClient.rpc("admin_update_profile",{p_profile_id:id,p_display_name:name,p_phone:phone});if(r.error)throw r.error;
   toast("تم تحديث بيانات المنتسب");renderManagementPage("students");
  }catch(e){toast(e.message||"تعذر تعديل الحساب")}
