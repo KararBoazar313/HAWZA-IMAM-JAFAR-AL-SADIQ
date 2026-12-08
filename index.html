@@ -342,7 +342,8 @@ async function renderManagementPage(page){
    const m=memberships.find(v=>v.student_id===x.id),clx=m&&classes.find(c=>c.id===m.class_id);
    const group=clx?('المرحلة '+clx.stage+' · '+clx.name):'—';
    const canManage=x.role!=="owner"&&(role==="owner"||x.role!=="admin");
-   const actions=x.role==="owner"?'حساب محمي':(canManage?'<button class="btn soft" onclick="editProfile(\''+x.id+'\')">تعديل</button> '+(x.is_active?'<button class="btn soft" onclick="setProfileActive(\''+x.id+'\',false)">إيقاف</button>':'<button class="btn soft" onclick="setProfileActive(\''+x.id+'\',true)">تفعيل</button>')+(x.email?'<button class="btn soft" data-profile-id="'+x.id+'" onclick="sendProfilePasswordReset(this.dataset.profileId)">إرسال رابط كلمة المرور</button>':''):'إدارة المالك فقط');
+   const codeButton=(role==="owner"||canManage)?'<button class="btn soft" data-profile-id="'+x.id+'" onclick="setProfileLoginCode(this.dataset.profileId)">رمز الدخول</button>':"";
+   const actions=x.role==="owner"?(role==="owner"?codeButton:'حساب محمي'):(canManage?'<button class="btn soft" onclick="editProfile(\''+x.id+'\')">تعديل</button> '+(x.is_active?'<button class="btn soft" onclick="setProfileActive(\''+x.id+'\',false)">إيقاف</button>':'<button class="btn soft" onclick="setProfileActive(\''+x.id+'\',true)">تفعيل</button>')+codeButton+(x.email?'<button class="btn soft" data-profile-id="'+x.id+'" onclick="sendProfilePasswordReset(this.dataset.profileId)">إرسال رابط كلمة المرور</button>':''):'إدارة المالك فقط');
    return '<tr><td>'+hEsc(x.display_name)+'</td><td>'+({owner:"مالك التطبيق",admin:"إدارة",teacher:"أستاذ",student:"طالب"}[x.role]||x.role)+'</td><td><code>'+hEsc(x.login_code||"—")+'</code></td><td>'+hEsc(x.email||"—")+'</td><td>'+hEsc(group)+'</td><td>'+(x.is_active?'<span class="tag">نشط</span>':'<span class="tag gold">موقوف</span>')+'</td><td>'+actions+'</td></tr>';
   }).join("");
   const classRows=classes.map(c=>'<tr><td>'+c.stage+'</td><td>'+hEsc(c.name)+'</td><td>'+(c.is_active?"نشط":"موقوف")+'</td></tr>').join("");
@@ -355,6 +356,12 @@ async function renderManagementPage(page){
   const enrollmentPanel='<div class="card c12"><h3>نقل الطالب إلى مجموعة</h3><div class="admin-form"><div class="field"><label>الطالب</label><select id="enrollStudent">'+studentOpts+'</select></div><div class="field"><label>المجموعة</label><select id="enrollClass">'+opts+'</select></div><button class="btn primary" onclick="enrollStudentToClass()">حفظ نقل الطالب</button></div></div>';
   root.innerHTML='<div class="grid">'+(page==="manage"?accountPanel+accountCreatePanel+classesPanel+programPanel+enrollmentPanel:page==="students"?accountPanel+accountCreatePanel+enrollmentPanel:page==="stages"?classesPanel+enrollmentPanel:programPanel)+'</div>';
  }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل بيانات الإدارة</h3><p class="muted">'+hEsc(e.message||"خطأ في الاتصال")+'</p></div>'}
+}
+async function setProfileLoginCode(id){
+ if(!["admin","owner"].includes(role))return;
+ const code=prompt("اكتب رمز الدخول الجديد (8–12 حرفاً أو رقماً إنجليزياً):");if(code===null)return;
+ if(!/^[a-z0-9]{8,12}$/i.test(code.trim())){toast("رمز الدخول يجب أن يكون 8–12 حرفاً أو رقماً");return;}
+ try{const r=await window.hawzaClient.rpc("admin_set_login_code",{p_profile_id:id,p_login_code:code.trim().toLowerCase()});if(r.error)throw r.error;toast("تم تحديث رمز الدخول");renderManagementPage("students")}catch(e){toast(e.message||"تعذر تحديث رمز الدخول")}
 }
 async function setProfileActive(id,active){
  if(!["admin","owner"].includes(role)||!cloudReady||id===currentProfile.id)return;
