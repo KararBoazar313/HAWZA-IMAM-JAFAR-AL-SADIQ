@@ -129,7 +129,7 @@ function useDemoCode(r){chooseRole(r);$("loginCode").value=demoCredentials[r];$(
 function demoLogin(){demoCode=$("loginCode").value.trim().toUpperCase();const expected=demoCredentials[role];if(!demoCode){$("loginError").textContent="اختَر رمز الحساب التجريبي أولاً."; $("loginError").classList.remove("hidden");return;}if(demoCode!==expected){$("loginError").textContent="الرمز لا يطابق نوع الحساب المختار. اختَر الحساب الصحيح من القائمة."; $("loginError").classList.remove("hidden");return;}$("loginError").classList.add("hidden");displayName=role==="student"?"الطالب التجريبي":role==="teacher"?"الأستاذ التجريبي":"مدير المنظومة";$("loginScreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("mobileNav").classList.remove("hidden");current="home";buildNav();showPage("home");}
 
 
-let currentProfile=null,currentAuthUser=null,cloudReady=false;
+let currentProfile=null,currentAuthUser=null,cloudReady=false,myClassStages=[];
 function setLoginError(message){$("loginError").textContent=message;$("loginError").classList.remove("hidden")}
 async function neonLogin(){
  const email=$("loginEmail").value.trim().toLowerCase(),password=$("loginPassword").value;
@@ -154,12 +154,16 @@ async function neonLogin(){
 async function loadCloudWorkspace(){
  if(!window.hawzaClient||!currentProfile)return;
  const api=window.hawzaClient;
- const [lr,cr]=await Promise.all([
+ const [lr,cr,mr,ar]=await Promise.all([
   api.from("lessons").select("id,title,subject,class_id,teacher_id,starts_at,status").order("starts_at",{ascending:true}),
-  api.from("hawza_classes").select("id,stage,name")
+  api.from("hawza_classes").select("id,stage,name"),
+  api.from("class_memberships").select("class_id"),
+  api.from("teacher_assignments").select("class_id")
  ]);
  if(lr.error)throw lr.error;if(cr.error)throw cr.error;
  const classes=new Map((cr.data||[]).map(x=>[x.id,x]));
+ const classIds=role==="admin"?Array.from(classes.keys()):[...(mr.data||[]).map(x=>x.class_id),...(ar.data||[]).map(x=>x.class_id)];
+ myClassStages=role==="admin"?Array.from({length:10},(_,i)=>i+1):[...new Set(classIds.map(id=>classes.get(id)?.stage).filter(Boolean))];
  const cloudLessons=(lr.data||[]).map(x=>{
   const cl=classes.get(x.class_id)||{},d=x.starts_at?new Date(x.starts_at):null;
   return {id:x.id,title:x.title,subject:x.subject||"مادة دراسية",teacher:"الأستاذ المكلّف",day:d?new Intl.DateTimeFormat("ar-IQ",{weekday:"long"}).format(d):"حسب الجدول",time:d?new Intl.DateTimeFormat("ar-IQ",{hour:"2-digit",minute:"2-digit"}).format(d):"—",stage:cl.stage||1,group:cl.stage||1,kind:x.status==="live"?"مباشر":"درس"};
@@ -410,7 +414,7 @@ function tileStat(title,num,ico,sub){return '<div class="card c4"><div class="st
 function actionCard(ico,title,sub,fn){return '<button class="quick-action" onclick="'+fn+'"><span class="qa-icon">'+ico+'</span><span><b>'+title+'</b><small>'+sub+'</small></span></button>'}
 function lessonCard(l,buttonText="دخول الدرس"){return '<div class="card lesson-focus c12"><div class="lesson-time">◷ '+hEsc(l.day||"اليوم")+' · '+hEsc(l.time||"08:30")+'</div><div class="lesson-title">'+hEsc(l.title)+'</div><div class="muted">'+hEsc(l.subject||"مادة دراسية")+' · '+hEsc(l.teacher||"الأستاذ")+'</div><div class="pill-row"><span class="pill">القسم '+hEsc(l.group||3)+'</span><span class="pill">المرحلة '+hEsc(l.stage||1)+'</span><span class="pill">'+hEsc(l.kind||"درس")+'</span></div><div class="actions" style="margin-top:17px"><button class="btn primary" onclick="showPage(\'classroom\')">◉ '+buttonText+'</button><button class="btn soft" onclick="showPage(\'schedule\')">تفاصيل الجدول</button></div></div>'}
 function customHome(){
- const lessons=dbLessons();const assigned=role==="admin"?lessons:lessons.filter(l=>Number(l.group||3)===3);
+ const lessons=dbLessons();const assigned=role==="admin"?lessons:lessons.filter(l=>myClassStages.includes(Number(l.stage||1)));
  if(role==="student"){
   const next=assigned[0]||seedLessons[0];
   return '<div class="hero"><div class="dashboard-greeting"><div><span class="hero-tag">✦ مساحة الطالب · القسم 3</span><h2 style="margin-top:13px">حيّاك الله، '+hEsc(displayName)+'</h2><p>كل دروسك ومتابعتك العلمية بمكان واحد. رتّب يومك وابدأ من درس اليوم.</p></div><div class="greeting-mark">🎓</div></div></div><div class="grid">'+tileStat("دروس هذا الأسبوع",lessons.length,"▣","ضمن جدولك الدراسي")+tileStat("تقاريرك العلمية","—","▤","بانتظار ربط السجل")+tileStat("الحضور","—","✓","سجل الحصص")+'<div class="section-label c12">موعدك الدراسي</div>'+lessonCard(next)+ '<div class="card c6"><h3>مسارك العلمي</h3>'+row("📘","المرحلة الأولى","القسم الثالث · مجموعة الدراسة","نشط")+row("📝","الخلاصات العلمية","اكتب خلاصة الدرس وأرسلها للأستاذ","متابعة")+'</div><div class="card c6"><h3>متابعة سريعة</h3>'+actionCard("✓","تسجيل الحضور","أدخل رمز الحصة","showPage(\'attendance\')")+actionCard("✎","خلاصاتي","راجع ما كتبته","showPage(\'summaries\')")+actionCard("✉","الإشعارات","تنبيهات الحوزة","showPage(\'messages\')")+'</div></div>';
@@ -424,6 +428,8 @@ const renderBase=render;
 render=function(k){
  if(k==="home"){ $("pageContent").innerHTML=customHome();return; }
  if(k==="classroom"){ $("pageContent").innerHTML=classroomHTML();return; }
+ if(cloudReady&&k==="schedule"){ $("pageContent").innerHTML=cloudScheduleHTML();return; }
+ if(cloudReady&&k==="lessons"){ $("pageContent").innerHTML=cloudLessonsHTML();return; }
  if(k==="manage"&&role==="admin"){ $("pageContent").innerHTML=adminHTML();return; }
  if(k==="students"&&role!=="student"){ $("pageContent").innerHTML=studentsHTML();return; }
  if(k==="lessons"&&role!=="student"){ $("pageContent").innerHTML=teacherLessonsHTML();return; }
@@ -432,6 +438,14 @@ render=function(k){
  if(k==="attendance"&&role!=="student"){ $("pageContent").innerHTML=teacherAttendanceHTML();return; }
  renderBase(k);
 };
+function cloudLessonsHTML(){
+ const items=dbLessons();
+ return '<div class="grid"><div class="card c12"><h3>الدروس المسجلة في قاعدة بيانات الحوزة</h3>'+(items.length?items.map(l=>lessonCard(l,"فتح الدرس")).join(""):'<div class="empty-state">لا توجد دروس منشورة للأقسام المسندة إلى حسابك حالياً.</div>')+'</div></div>';
+}
+function cloudScheduleHTML(){
+ const items=dbLessons();
+ return '<div class="grid"><div class="card c12"><h3>جدولك الدراسي المعتمد</h3>'+(items.length?'<div class="tablewrap"><table><thead><tr><th>الدرس</th><th>المادة</th><th>المرحلة</th><th>اليوم</th><th>الوقت</th><th>الحالة</th></tr></thead><tbody>'+items.map(l=>'<tr><td>'+hEsc(l.title)+'</td><td>'+hEsc(l.subject)+'</td><td>'+hEsc(l.stage)+'</td><td>'+hEsc(l.day)+'</td><td dir="ltr">'+hEsc(l.time)+'</td><td><span class="tag blue">'+hEsc(l.kind)+'</span></td></tr>').join("")+'</tbody></table></div>':'<div class="empty-state">لا توجد حصص مجدولة للأقسام المرتبطة بحسابك.</div>')+'</div></div>';
+}
 function classroomHTML(){
  const canSpeak=role==="teacher"||role==="admin";
  return '<div class="grid"><div class="card c12"><div class="room-shell"><div class="room-head"><div><div class="hero-tag">● الصف الدراسي · مباشر تجريبي</div><h2 style="margin:12px 0 4px;font-size:20px">حلقة الدرس العلمي</h2><div style="font-size:11px;color:#c5dbe2">المرحلة الأولى · القسم الثالث · الفقه</div></div><div class="tag" style="background:#d9fff1;color:#087363">الصف مفتوح</div></div><div class="room-people"><div class="person-tile"><div class="face">👨‍🏫</div><b style="font-size:11px">الأستاذ</b><small>مدير الجلسة</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">أنت</b><small>'+(role==="student"?"طالب · مستمع":"مشرف الصف")+'</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">طالب آخر</b><small>متصل تجريبياً</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">طالب آخر</b><small>متصل تجريبياً</small></div><div class="person-tile"><div class="face">🎓</div><b style="font-size:11px">طالب آخر</b><small>متصل تجريبياً</small></div><div class="person-tile"><div class="face">＋</div><b style="font-size:11px">بقية الصف</b><small>القسم الثالث</small></div></div><div class="room-controls"><button onclick="requestMedia(\'audio\')">🎙 تفعيل المايك</button><button onclick="requestMedia(\'video\')">▣ تفعيل الكاميرا</button><button class="primary-room" onclick="toast(\'الاتصال المرئي المباشر يحتاج خدمة اجتماعات وخادماً مخصصاً\')">بدء الاتصال</button></div></div></div><div class="card c6"><h3>مشاركة الصف</h3><p class="muted">تظهر أسئلة الطلبة ومشاركاتهم هنا. الأستاذ يتحكم بفتح المايك أو إغلاقه لكل طالب عند تفعيل الاتصال الحقيقي.</p><div class="field"><label>اكتب سؤالاً أو مشاركة</label><textarea placeholder="اكتب مشاركتك العلمية..." '+(role==="student"?"":"")+'></textarea></div><button class="btn primary" onclick="toast(\'المحادثة ستُربط بخادم الصف عند تفعيل النظام\')">إرسال المشاركة</button></div><div class="card c6"><h3>إدارة المشاركة</h3><p class="muted">'+(canSpeak?"بصفتك أستاذاً أو إدارة، تستطيع إدارة طلبات الكلام.":"الأستاذ وحده يمنح إذن التحدث داخل الدرس.")+'</p>'+(canSpeak?'<button class="btn soft" onclick="toast(\'واجهة التحكم بالصوت التجريبية\')">إدارة أذونات الكلام</button>':'<span class="tag gold">الميكروفون بإذن الأستاذ</span>')+'</div></div>';
