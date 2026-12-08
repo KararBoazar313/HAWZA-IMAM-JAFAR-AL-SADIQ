@@ -1,6 +1,9 @@
 name: Build Android APK
 permissions:
   contents: write
+concurrency:
+  group: hawza-android-release
+  cancel-in-progress: false
 on:
   workflow_dispatch:
   push:
@@ -26,7 +29,19 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add version.json
-          git diff --cached --quiet || (git commit -m "Update app release version metadata" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "Update app release version metadata"
+            for attempt in 1 2 3 4 5; do
+              git fetch origin main
+              if git rebase origin/main && git push origin HEAD:main; then
+                exit 0
+              fi
+              git rebase --abort || true
+              sleep $((attempt * 2))
+            done
+            echo "Unable to publish version metadata after retries." >&2
+            exit 1
+          fi
         env:
           VERSION: ${{ github.run_number }}
       - uses: actions/setup-node@v4
