@@ -357,7 +357,15 @@ async function addScheduleRecord(){
  const title=$("scheduleTitle")?.value.trim(),subject=$("scheduleSubject")?.value.trim(),class_id=$("scheduleClass")?.value,teacher_id=$("scheduleTeacher")?.value,start=$("scheduleStart")?.value,end=$("scheduleEnd")?.value,room_label=$("scheduleRoom")?.value.trim();
  if(!title||!subject||!class_id||!teacher_id||!start||!end){toast("أكمل عنوان الدرس والمادة والمجموعة والأستاذ والموعدين");return;}
  const starts_at=new Date(start),ends_at=new Date(end);if(!(ends_at>starts_at)){toast("وقت نهاية الدرس يجب أن يكون بعد بدايته");return;}
- try{const r=await window.hawzaClient.from("schedules").insert({class_id,teacher_id,title,subject,starts_at:starts_at.toISOString(),ends_at:ends_at.toISOString(),room_label:room_label||null,is_active:true}).select("id").single();if(r.error)throw r.error;await window.hawzaClient.from("audit_log").insert({actor_id:currentProfile.id,action:"schedule_created",entity_type:"schedule",entity_id:r.data.id,details:{title,subject}});await loadCloudWorkspace();toast("تم حفظ الموعد وسيظهر للطلاب المرتبطين بالمجموعة");renderManagementPage("program")}catch(e){toast(e.message||"تعذر حفظ الموعد")}
+ try{
+  const api=window.hawzaClient;
+  const r=await api.from("schedules").insert({class_id,teacher_id,title,subject,starts_at:starts_at.toISOString(),ends_at:ends_at.toISOString(),room_label:room_label||null,is_active:true}).select("id").single();
+  if(r.error)throw r.error;
+  const lesson=await api.from("lessons").insert({class_id,teacher_id,schedule_id:r.data.id,title,subject,starts_at:starts_at.toISOString(),ends_at:ends_at.toISOString(),meeting_url:room_label&&room_label.startsWith("http")?room_label:null,status:"planned"}).select("id").single();
+  if(lesson.error){await api.from("schedules").delete().eq("id",r.data.id);throw lesson.error;}
+  await api.from("audit_log").insert({actor_id:currentProfile.id,action:"schedule_created",entity_type:"schedule",entity_id:r.data.id,details:{title,subject,lesson_id:lesson.data.id}});
+  await loadCloudWorkspace();toast("تم حفظ الموعد والدرس وربطهما بالمجموعة");renderManagementPage("program");
+ }catch(e){toast(e.message||"تعذر حفظ الموعد")}
 }
 async function enrollStudentToClass(){
  const class_id=$("enrollClass")?.value,student_id=$("enrollStudent")?.value;if(!class_id||!student_id){toast("اختر الطالب والمجموعة");return;}
