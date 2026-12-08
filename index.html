@@ -440,10 +440,27 @@ function adminHTML(){
  const ls=dbLessons();
  return '<div class="grid"><div class="card c12"><h3>إضافة محتوى دراسي من داخل التطبيق</h3><p class="muted">الإدارة تضيف الدروس وتوزعها حسب المرحلة والقسم والأستاذ. هذه النسخة تحفظ الإضافات محلياً على هذا الجهاز فقط إلى أن نربط قاعدة البيانات المركزية.</p><div class="admin-form"><div class="field"><label>عنوان الدرس</label><input id="newLessonTitle" placeholder="مثلاً: شرح باب الطهارة"></div><div class="field"><label>المادة</label><select id="newLessonSubject"><option>الفقه</option><option>أصول الفقه</option><option>العقائد</option><option>علوم القرآن</option><option>المنطق</option><option>اللغة العربية</option></select></div><div class="grid"><div class="field c6"><label>المرحلة</label><select id="newLessonStage">'+Array.from({length:10},(_,i)=>'<option value="'+(i+1)+'">المرحلة '+(i+1)+'</option>').join("")+'</select></div><div class="field c6"><label>القسم</label><select id="newLessonGroup">'+groupsOptions()+'</select></div></div><div class="grid"><div class="field c6"><label>اليوم</label><select id="newLessonDay"><option>اليوم</option><option>غداً</option><option>السبت</option><option>الأحد</option><option>الاثنين</option><option>الثلاثاء</option><option>الأربعاء</option><option>الخميس</option></select></div><div class="field c6"><label>الوقت</label><input id="newLessonTime" type="time" value="09:00"></div></div><div class="field"><label>الأستاذ المسؤول</label><input id="newLessonTeacher" placeholder="اسم الأستاذ"></div><div class="field"><label>نوع الدرس</label><select id="newLessonKind"><option>مباشر</option><option>صوتي</option><option>مسجل</option></select></div><button class="btn primary" onclick="addLesson()">＋ نشر الدرس في الجدول</button></div></div><div class="card c12"><h3>الأقسام الدراسية</h3><div class="pill-row">'+Array.from({length:10},(_,i)=>'<span class="pill">القسم '+(i+1)+'</span>').join("")+'</div></div><div class="card c12"><h3>الدروس المضافة</h3>'+ls.map(l=>row("📘",hEsc(l.title),"المرحلة "+(l.stage||1)+" · القسم "+(l.group||3)+" · "+hEsc(l.teacher||"الأستاذ"),hEsc(l.time||"—"))).join("")+'</div></div>';
 }
-function addLesson(){
+async function addLesson(){
  const title=$("newLessonTitle")?.value.trim();if(!title){toast("اكتب عنوان الدرس أولاً");return;}
- const ls=dbLessons();ls.unshift({id:"L-"+Date.now(),title,subject:$("newLessonSubject").value,stage:Number($("newLessonStage").value),group:Number($("newLessonGroup").value),day:$("newLessonDay").value,time:$("newLessonTime").value,teacher:$("newLessonTeacher").value.trim()||"يحدد لاحقاً",kind:$("newLessonKind").value});
- hawzaStore.set("lessons",ls);toast("تمت إضافة الدرس في نسخة المعاينة على هذا الجهاز");showPage("manage");
+ if(!cloudReady||!currentProfile||!window.hawzaClient){toast("سجّل الدخول بحساب الإدارة المعتمد أولاً");return;}
+ const stage=Number($("newLessonStage").value),teacherName=$("newLessonTeacher").value.trim();
+ if(!teacherName){toast("اكتب اسم الأستاذ المكلّف بالدرس");return;}
+ try{
+  const api=window.hawzaClient;
+  const [classRes,teacherRes]=await Promise.all([
+   api.from("hawza_classes").select("id,stage").eq("stage",stage).single(),
+   api.from("profiles").select("id,display_name").eq("role","teacher").eq("display_name",teacherName).eq("is_active",true).single()
+  ]);
+  if(classRes.error)throw classRes.error;if(teacherRes.error)throw new Error("لم نعثر على أستاذ نشط بهذا الاسم. تأكد من الاسم المسجل.");
+  const dayValue=$("newLessonDay").value,now=new Date(),days=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  let offset=dayValue==="غداً"?1:dayValue==="اليوم"?0:(days.indexOf(dayValue)-now.getDay()+7)%7;
+  const [hh,mm]=($("newLessonTime").value||"09:00").split(":").map(Number);
+  const start=new Date(now.getFullYear(),now.getMonth(),now.getDate()+offset,hh||9,mm||0,0);
+  const end=new Date(start.getTime()+60*60*1000);
+  const result=await api.from("lessons").insert({class_id:classRes.data.id,teacher_id:teacherRes.data.id,title,subject:$("newLessonSubject").value,starts_at:start.toISOString(),ends_at:end.toISOString(),status:"planned"}).select("id").single();
+  if(result.error)throw result.error;
+  await loadCloudWorkspace();toast("تم نشر الدرس وحفظه في قاعدة بيانات الحوزة");showPage("manage");
+ }catch(error){toast(error?.message||"تعذر حفظ الدرس في قاعدة البيانات");}
 }
 function studentsHTML(){
  const admin=role==="admin";
