@@ -194,6 +194,7 @@ async function neonLogin(){
   if(currentProfile.role!==selectedLoginRole){await window.hawzaClient.auth.signOut();currentAuthUser=null;currentProfile=null;throw new Error("نوع الحساب المختار لا يطابق صلاحية هذا البريد. اختَر نوع الحساب الصحيح.");}
   role=currentProfile.role;displayName=currentProfile.display_name||currentAuthUser.name||currentAuthUser.email;cloudReady=true;
   await loadCloudWorkspace();
+  await applyAppSettings();
   $("loginScreen").classList.add("hidden");$("workspace").classList.remove("hidden");$("mobileNav").classList.remove("hidden");
   buildNav();showPage("home");
  }catch(error){setLoginError(error?.message||"تعذر تسجيل الدخول. تحقق من البيانات أو راجع إدارة الحوزة.")}
