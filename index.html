@@ -178,8 +178,8 @@ function checkPasswordResetLink(){
 window.addEventListener("DOMContentLoaded",checkPasswordResetLink);
 async function neonLogin(){
  const email=$("loginEmail").value.trim().toLowerCase(),code=$("loginCode").value.trim().toLowerCase(),password=$("loginPassword").value;
- if(!email||!code||!password){setLoginError("أدخل البريد الإلكتروني ورمز الدخول وكلمة المرور.");return}
- if(!/^[a-z0-9]{8,12}$/.test(code)){setLoginError("رمز الدخول يجب أن يتكون من 8 إلى 12 حرفاً أو رقماً إنجليزياً.");return}
+ if(!email||!password){setLoginError("أدخل البريد الإلكتروني وكلمة المرور.");return}
+ if(code&&!/^[a-z0-9]{8,12}$/.test(code)){setLoginError("رمز الدخول يجب أن يتكون من 8 إلى 12 حرفاً أو رقماً إنجليزياً.");return}
  if(!window.hawzaClient){setLoginError("الاتصال بقاعدة البيانات لم يكتمل بعد. حدّث الصفحة وحاول مجدداً.");return}
  const btn=$("loginButton");btn.disabled=true;btn.textContent="جارٍ التحقق من الحساب…";$("loginError").classList.add("hidden");
  try{
