@@ -849,11 +849,35 @@ async function renderMessagesPage(){
    api.from("class_messages").select("id,class_id,sender_id,body,created_at").order("created_at",{ascending:false})
   ]);
   if(nr.error)throw nr.error;if(cr.error)throw cr.error;if(mr.error)throw mr.error;
-  const classes=cr.data||[],classOpts=classes.map(c=>'<option value="'+c.id+'">المرحلة '+c.stage+' · '+hEsc(c.name)+'</option>').join("");
+  const profileResult=["admin","owner"].includes(role)?await api.rpc("admin_list_profiles"):await api.from("profiles").select("id,display_name,role");
+  if(profileResult.error)throw profileResult.error;
+  const profiles=profileResult.data||[],classes=cr.data||[],classOpts=classes.map(c=>'<option value="'+c.id+'">المرحلة '+c.stage+' · '+hEsc(c.name)+'</option>').join("");
+  const people=new Map(profiles.map(x=>[x.id,x.display_name]));
   const notifications=(nr.data||[]).map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(x.title)+'</b><small>'+new Date(x.created_at).toLocaleString("ar-IQ")+'</small><p>'+hEsc(x.body||"")+'</p></div>'+(x.read_at?'<span class="tag">مقروء</span>':'<button class="btn soft" onclick="markNotificationRead(\''+x.id+'\')">تحديد كمقروء</button>')+'</div>').join("");
-  const messages=(mr.data||[]).map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(classes.find(c=>c.id===x.class_id)?.name||"صف")+'</b><small>'+new Date(x.created_at).toLocaleString("ar-IQ")+'</small><p>'+hEsc(x.body)+'</p></div></div>').join("");
-  root.innerHTML='<div class="grid"><div class="card c12"><h3>إشعاراتك</h3>'+(notifications||'<div class="empty">لا توجد إشعارات جديدة.</div>')+'</div><div class="card c12"><h3>رسائل المجموعات</h3>'+(["student","teacher"].includes(role)?'<div class="field"><label>المجموعة</label><select id="messageClass">'+classOpts+'</select></div><div class="field"><label>رسالتك</label><textarea id="messageBody" rows="2"></textarea></div><button class="btn primary" onclick="sendClassMessage()">إرسال إلى المجموعة</button>':"")+(messages||'<div class="empty">لا توجد رسائل.</div>')+'</div></div>';
+  const messages=(mr.data||[]).map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(people.get(x.sender_id)||"منتسب")+' · '+hEsc(classes.find(c=>c.id===x.class_id)?.name||"صف")+'</b><small>'+new Date(x.created_at).toLocaleString("ar-IQ")+'</small><p>'+hEsc(x.body)+'</p></div></div>').join("");
+  const adminPanel=["admin","owner"].includes(role)?'<div class="card c12"><h3>إعلان إداري</h3><p class="muted">أرسل تنبيهاً للطلاب أو الأساتذة أو طلاب مجموعة محددة.</p><div class="field"><label>المستلمون</label><select id="announcementTarget"><option value="all_students">جميع الطلاب</option><option value="all_teachers">جميع الأساتذة</option><option value="class_students">طلاب مجموعة محددة</option><option value="one_student">طالب محدد</option></select></div><div class="field"><label>المجموعة</label><select id="announcementClass">'+classOpts+'</select></div><div class="field"><label>الطالب</label><select id="announcementStudent">'+profiles.filter(x=>x.role==="student").map(x=>'<option value="'+x.id+'">'+hEsc(x.display_name)+'</option>').join("")+'</select></div><div class="field"><label>عنوان الإعلان</label><input id="announcementTitle" placeholder="عنوان التنبيه"></div><div class="field"><label>نص الإعلان</label><textarea id="announcementBody" rows="3" placeholder="اكتب تفاصيل الإعلان..."></textarea></div><button class="btn primary" onclick="sendAnnouncement()">إرسال الإعلان</button></div>':'';
+  const classComposer=["student","teacher"].includes(role)?'<div class="field"><label>المجموعة</label><select id="messageClass">'+classOpts+'</select></div><div class="field"><label>رسالتك</label><textarea id="messageBody" rows="2"></textarea></div><button class="btn primary" onclick="sendClassMessage()">إرسال إلى المجموعة</button>':"";
+  root.innerHTML='<div class="grid">'+adminPanel+'<div class="card c12"><h3>إشعاراتك</h3>'+(notifications||'<div class="empty">لا توجد إشعارات جديدة.</div>')+'</div><div class="card c12"><h3>رسائل المجموعات</h3>'+classComposer+(messages||'<div class="empty">لا توجد رسائل.</div>')+'</div></div>';
  }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل الرسائل</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+async function sendAnnouncement(){
+ if(!["admin","owner"].includes(role)){toast("الإعلانات من صلاحية الإدارة فقط");return;}
+ const target=$("announcementTarget")?.value,title=$("announcementTitle")?.value.trim(),body=$("announcementBody")?.value.trim(),classId=$("announcementClass")?.value,studentId=$("announcementStudent")?.value;
+ if(!title||!body){toast("اكتب عنوان الإعلان ونصه");return;}
+ try{
+  const p=await window.hawzaClient.rpc("admin_list_profiles");if(p.error)throw p.error;
+  let recipients=[];
+  if(target==="all_students")recipients=(p.data||[]).filter(x=>x.role==="student").map(x=>x.id);
+  else if(target==="all_teachers")recipients=(p.data||[]).filter(x=>x.role==="teacher").map(x=>x.id);
+  else if(target==="one_student")recipients=studentId?[studentId]:[];
+  else if(target==="class_students"){const m=await window.hawzaClient.from("class_memberships").select("student_id").eq("class_id",classId);if(m.error)throw m.error;recipients=(m.data||[]).map(x=>x.student_id);}
+  recipients=[...new Set(recipients)].filter(x=>x!==currentProfile.id);
+  if(!recipients.length){toast("لا يوجد مستلمون لهذا الإعلان");return;}
+  const rows=recipients.map(id=>({recipient_id:id,title,body,target_type:"announcement",target_id:target==="class_students"?classId:null}));
+  const r=await window.hawzaClient.from("notifications").insert(rows);if(r.error)throw r.error;
+  await window.hawzaClient.from("audit_log").insert({actor_id:currentProfile.id,action:"announcement_sent",entity_type:"notification",details:{target,count:recipients.length,title}});
+  toast("تم إرسال الإعلان إلى "+recipients.length+" منتسباً");renderMessagesPage();
+ }catch(e){toast(e.message||"تعذر إرسال الإعلان")}
 }
 async function markNotificationRead(id){
  try{const r=await window.hawzaClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id);if(r.error)throw r.error;renderMessagesPage()}catch(e){toast(e.message||"تعذر تحديث الإشعار")}
