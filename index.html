@@ -591,6 +591,181 @@ function customHome(){
  }
  return '<div class="hero"><div class="dashboard-greeting"><div><span class="hero-tag">✦ مركز قيادة الحوزة</span><h2 style="margin-top:13px">مرحباً بك في الإدارة العليا</h2><p>إشراف شامل على الطلاب والأساتذة والأقسام والدروس والحضور. أضف المحتوى ونظّم المنظومة مباشرة من هنا.</p></div><div class="greeting-mark">🛡️</div></div></div><div class="grid">'+tileStat("الأقسام","10","▦","إدارة من 1 إلى 10")+tileStat("الطلاب","—","🎓","جميع المراحل")+tileStat("الأساتذة","—","📚","الحسابات والصلاحيات")+tileStat("الدروس المنشورة",lessons.length,"▣","ضمن نسخة المعاينة")+'<div class="card c12"><h3>مركز الإدارة السريع</h3>'+actionCard("＋","إضافة درس أو محاضرة","حدّد الأستاذ والمرحلة والقسم والموعد","showPage(\'manage\')")+actionCard("♙","إدارة الطلاب والأساتذة","إنشاء الحسابات وتوزيع الصلاحيات","showPage(\'students\')")+actionCard("✓","مراقبة الحضور","متابعة حضور الأقسام كلها","showPage(\'attendance\')")+'</div></div>';
 }
+
+async function visibleClasses(){
+ const r=await window.hawzaClient.from("hawza_classes").select("id,stage,name").eq("is_active",true).order("stage");
+ if(r.error)throw r.error;return r.data||[];
+}
+async function renderAttendancePage(){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل سجل الحضور…</div>';
+ if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض الحضور.</div>';return;}
+ try{
+  const api=window.hawzaClient,lessons=dbLessons().filter(l=>l.id&&l.classId&&l.kind!=="مجدول");
+  const lessonOpts=lessons.map(l=>'<option value="'+l.id+'">'+hEsc(l.title)+' · '+hEsc(l.day)+' '+hEsc(l.time)+'</option>').join("");
+  if(role==="student"){
+   const [a,c]=await Promise.all([api.from("attendance").select("id,lesson_id,status,marked_at,note").eq("student_id",currentProfile.id).order("marked_at",{ascending:false}),api.from("lessons").select("id,title,subject,starts_at").in("id",lessons.map(l=>l.id).length?lessons.map(l=>l.id):["00000000-0000-0000-0000-000000000000"])]);
+   if(a.error)throw a.error;if(c.error)throw c.error;
+   const lessonMap=new Map((c.data||[]).map(x=>[x.id,x]));
+   const rows=(a.data||[]).map(x=>{const l=lessonMap.get(x.lesson_id);return '<tr><td>'+hEsc(l?.title||"درس")+'</td><td>'+({present:"حاضر",late:"متأخر",absent:"غائب",excused:"بعذر"}[x.status]||x.status)+'</td><td>'+new Date(x.marked_at).toLocaleString("ar-IQ")+'</td></tr>'}).join("");
+   root.innerHTML='<div class="grid"><div class="card c7"><h3>تسجيل حضور الحصة</h3><p class="muted">أدخل الرمز المتغير الذي يعلنه الأستاذ. صلاحية الرمز خمس دقائق.</p><div class="field"><label>الدرس</label><select id="attendanceLesson">'+lessonOpts+'</select></div><div class="field"><label>رمز التحقق</label><input id="attendanceCode" maxlength="6" placeholder="الرمز المكوّن من 6 خانات" dir="ltr"></div><button class="btn primary" onclick="submitAttendanceCode()">تأكيد الحضور</button></div><div class="card c5"><h3>ملخص حضورك</h3>'+cardInside("عدد السجلات",(a.data||[]).length)+cardInside("حضور",(a.data||[]).filter(x=>x.status==="present").length)+cardInside("غياب",(a.data||[]).filter(x=>x.status==="absent").length)+'</div><div class="card c12"><h3>سجل الحضور</h3><div class="tablewrap"><table><thead><tr><th>الدرس</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>'+(rows||'<tr><td colspan="3">لا توجد سجلات حضور بعد.</td></tr>')+'</tbody></table></div></div></div>';
+  }else{
+   const [a,p]=await Promise.all([api.from("attendance").select("id,lesson_id,student_id,status,marked_at,verification_method").order("marked_at",{ascending:false}),api.from("profiles").select("id,display_name,role").eq("role","student")]);
+   if(a.error)throw a.error;if(p.error)throw p.error;
+   const people=new Map((p.data||[]).map(x=>[x.id,x.display_name])),lessonMap=new Map(lessons.map(x=>[x.id,x]));
+   const rows=(a.data||[]).map(x=>'<tr><td>'+hEsc(lessonMap.get(x.lesson_id)?.title||"درس")+'</td><td>'+hEsc(people.get(x.student_id)||"طالب")+'</td><td>'+({present:"حاضر",late:"متأخر",absent:"غائب",excused:"بعذر"}[x.status]||x.status)+'</td><td>'+new Date(x.marked_at).toLocaleString("ar-IQ")+'</td><td>'+({rotating_code:"رمز متغير",manual:"يدوي",teacher:"الأستاذ"}[x.verification_method]||"—")+'</td></tr>').join("");
+   root.innerHTML='<div class="grid"><div class="card c7"><h3>رمز الحضور المتغير</h3><p class="muted">اختر درساً منشوراً، وسيُنشأ رمز صالح لمدة خمس دقائق. عند إنشاء رمز جديد ينتهي السابق فوراً.</p><div class="field"><label>الدرس</label><select id="attendanceLesson">'+lessonOpts+'</select></div><button class="btn primary" onclick="rotateAttendanceCode()">إنشاء رمز جديد</button><div id="attendanceCodeDisplay" class="hidden" style="margin-top:15px;padding:20px;border-radius:16px;background:#eaf5f2;text-align:center"><small>رمز الحضور الحالي · صالح لخمس دقائق</small><div id="attendanceCodeValue" style="font-size:30px;font-weight:800;letter-spacing:8px;margin:8px"></div><small id="attendanceCodeExpiry"></small></div></div><div class="card c5"><h3>مؤشرات الحضور</h3>'+cardInside("إجمالي السجلات",(a.data||[]).length)+cardInside("حضور",(a.data||[]).filter(x=>x.status==="present").length)+cardInside("غياب",(a.data||[]).filter(x=>x.status==="absent").length)+'</div><div class="card c12"><h3>سجل حضور الصفوف التابعة لك</h3><div class="tablewrap"><table><thead><tr><th>الدرس</th><th>الطالب</th><th>الحالة</th><th>التاريخ</th><th>طريقة التحقق</th></tr></thead><tbody>'+(rows||'<tr><td colspan="5">لا توجد سجلات حتى الآن.</td></tr>')+'</tbody></table></div></div></div>';
+  }
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل الحضور</h3><p class="muted">'+hEsc(e.message||"خطأ غير معروف")+'</p></div>'}
+}
+async function submitAttendanceCode(){
+ const lesson_id=$("attendanceLesson")?.value,code=$("attendanceCode")?.value.trim();
+ if(!lesson_id||!code){toast("اختر الدرس واكتب رمز الحضور");return;}
+ try{const r=await window.hawzaClient.rpc("student_mark_attendance",{p_lesson_id:lesson_id,p_code:code});if(r.error)throw r.error;toast("تم تسجيل حضورك بنجاح");renderAttendancePage()}catch(e){toast(e.message||"تعذر تسجيل الحضور")}
+}
+async function rotateAttendanceCode(){
+ const lesson_id=$("attendanceLesson")?.value;if(!lesson_id){toast("اختر الدرس أولاً");return;}
+ try{const r=await window.hawzaClient.rpc("teacher_rotate_lesson_code",{p_lesson_id:lesson_id});if(r.error)throw r.error;
+  const code=typeof r.data==="string"?r.data:Array.isArray(r.data)?r.data[0]:r.data;
+  $("attendanceCodeValue").textContent=String(code||"");
+  $("attendanceCodeExpiry").textContent="تنتهي صلاحية الرمز بعد خمس دقائق من الآن";
+  $("attendanceCodeDisplay").classList.remove("hidden");
+ }catch(e){toast(e.message||"تعذر إنشاء رمز الحضور")}
+}
+async function renderReportsPage(kind){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل التقارير والخلاصات…</div>';
+ if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض التقارير.</div>';return;}
+ try{
+  const api=window.hawzaClient,[rr,cr,pr]=await Promise.all([
+   api.from("student_reports").select("id,class_id,student_id,lesson_id,report_type,title,body,status,review_notes,created_at,reviewed_by").order("created_at",{ascending:false}),
+   api.from("hawza_classes").select("id,stage,name"),
+   api.from("profiles").select("id,display_name,role")
+  ]);
+  if(rr.error)throw rr.error;if(cr.error)throw cr.error;if(pr.error)throw pr.error;
+  const reports=(rr.data||[]).filter(x=>x.report_type===(kind==="summaries"?"summary":"report")),classes=cr.data||[],people=new Map((pr.data||[]).map(x=>[x.id,x.display_name]));
+  if(role==="student"){
+   const classOpts=classes.map(c=>'<option value="'+c.id+'">المرحلة '+c.stage+' · '+hEsc(c.name)+'</option>').join("");
+   const rows=reports.map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(x.title)+'</b><small>'+hEsc(classes.find(c=>c.id===x.class_id)?.name||"المجموعة")+' · '+new Date(x.created_at).toLocaleDateString("ar-IQ")+'</small><p>'+hEsc(x.body)+'</p>'+(x.review_notes?'<p class="muted">ملاحظة الأستاذ: '+hEsc(x.review_notes)+'</p>':'')+'</div><span class="tag">'+({submitted:"قيد المراجعة",reviewed:"تمت المراجعة",needs_revision:"يحتاج تعديل",approved:"معتمد"}[x.status]||x.status)+'</span></div>').join("");
+   root.innerHTML='<div class="grid"><div class="card c7"><h3>'+(kind==="summaries"?"إرسال خلاصة علمية":"إرسال تقرير علمي")+'</h3><div class="field"><label>المجموعة</label><select id="reportClass">'+classOpts+'</select></div><div class="field"><label>عنوان العمل</label><input id="reportTitle" placeholder="عنوان واضح"></div><div class="field"><label>المحتوى</label><textarea id="reportBody" rows="6" placeholder="اكتب التقرير أو خلاصة الدرس..."></textarea></div><button class="btn primary" onclick="submitStudentReport(\''+(kind==="summaries"?"summary":"report")+'\')">إرسال للأستاذ</button></div><div class="card c5"><h3>ملاحظات مهمة</h3><p class="muted">يصل العمل إلى الأستاذ المكلّف بالمجموعة، وتظهر ملاحظاته هنا بعد المراجعة.</p></div><div class="card c12"><h3>أعمالي السابقة</h3>'+(rows||'<div class="empty">لم ترسل أعمالاً بعد.</div>')+'</div></div>';
+  }else{
+   const rows=reports.map(x=>'<div class="card c12"><div class="row-between"><div><h3>'+hEsc(x.title)+'</h3><p class="muted">'+hEsc(people.get(x.student_id)||"طالب")+' · '+hEsc(classes.find(c=>c.id===x.class_id)?.name||"المجموعة")+' · '+new Date(x.created_at).toLocaleString("ar-IQ")+'</p></div><span class="tag">'+({submitted:"قيد المراجعة",reviewed:"تمت المراجعة",needs_revision:"يحتاج تعديل",approved:"معتمد"}[x.status]||x.status)+'</span></div><p>'+hEsc(x.body)+'</p><div class="field"><label>ملاحظات المراجعة</label><textarea id="reviewNote_'+x.id+'" rows="2">'+hEsc(x.review_notes||"")+'</textarea></div><div class="actions"><button class="btn soft" onclick="reviewStudentReport(\''+x.id+'\',\'reviewed\')">تمت المراجعة</button><button class="btn soft" onclick="reviewStudentReport(\''+x.id+'\',\'needs_revision\')">يحتاج تعديل</button><button class="btn primary" onclick="reviewStudentReport(\''+x.id+'\',\'approved\')">اعتماد</button></div></div>').join("");
+   root.innerHTML='<div class="grid"><div class="card c12"><h3>'+(kind==="summaries"?"مراجعة خلاصات الطلاب":"مراجعة تقارير الطلاب")+'</h3><p class="muted">تظهر هنا الأعمال التابعة للصفوف التي تشرف عليها، مع إمكانية تسجيل الملاحظات واعتمادها.</p></div>'+(rows||'<div class="card c12 empty">لا توجد أعمال واردة حالياً.</div>')+'</div>';
+  }
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل الأعمال العلمية</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+async function submitStudentReport(reportType){
+ const class_id=$("reportClass")?.value,title=$("reportTitle")?.value.trim(),body=$("reportBody")?.value.trim();
+ if(!class_id||!title||!body){toast("اختر المجموعة واكتب العنوان والمحتوى");return;}
+ try{const r=await window.hawzaClient.from("student_reports").insert({class_id,student_id:currentProfile.id,report_type:reportType,title,body});if(r.error)throw r.error;toast("تم إرسال العمل العلمي للأستاذ");renderReportsPage(reportType==="summary"?"summaries":"reports")}catch(e){toast(e.message||"تعذر إرسال العمل")}
+}
+async function reviewStudentReport(id,status){
+ const note=$("reviewNote_"+id)?.value||"";
+ try{const r=await window.hawzaClient.from("student_reports").update({status,review_notes:note,reviewed_by:currentProfile.id,reviewed_at:new Date().toISOString(),updated_at:new Date().toISOString()}).eq("id",id);if(r.error)throw r.error;toast("تم حفظ المراجعة");renderReportsPage(current==="summaries"?"summaries":"reports")}catch(e){toast(e.message||"تعذر حفظ المراجعة")}
+}
+async function renderExamsPage(){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل الامتحانات…</div>';
+ if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض الامتحانات.</div>';return;}
+ try{
+  const api=window.hawzaClient,[er,cr,sr,pr]=await Promise.all([
+   api.from("exams").select("id,class_id,teacher_id,title,instructions,starts_at,ends_at,max_score").order("created_at",{ascending:false}),
+   api.from("hawza_classes").select("id,stage,name"),
+   api.from("exam_submissions").select("id,exam_id,student_id,answers,submitted_at,score,feedback"),
+   api.from("profiles").select("id,display_name,role")
+  ]);
+  for(const r of [er,cr,sr,pr])if(r.error)throw r.error;
+  const exams=er.data||[],classes=cr.data||[],people=new Map((pr.data||[]).map(x=>[x.id,x.display_name]));
+  if(role==="student"){
+   const rows=exams.map(e=>'<div class="card c12"><h3>'+hEsc(e.title)+'</h3><p class="muted">'+hEsc(classes.find(c=>c.id===e.class_id)?.name||"المجموعة")+' · الدرجة الكاملة '+e.max_score+'</p><p>'+hEsc(e.instructions||"لا توجد تعليمات إضافية")+'</p><p class="muted">موعد الاختبار: '+(e.starts_at?new Date(e.starts_at).toLocaleString("ar-IQ"):"غير محدد")+'</p><div class="field"><label>إجابتك</label><textarea id="examAnswer_'+e.id+'" rows="4" placeholder="اكتب إجابتك هنا..."></textarea></div><button class="btn primary" onclick="submitExam(\''+e.id+'\')">إرسال الإجابة</button><div class="muted">نتيجتك: '+((sr.data||[]).find(x=>x.exam_id===e.id&&x.student_id===currentProfile.id)?.score??"بانتظار التصحيح")+'</div></div>').join("");
+   root.innerHTML='<div class="grid"><div class="card c12"><h3>الامتحانات المقررة</h3><p class="muted">اقرأ التعليمات وأرسل إجابتك قبل الموعد المحدد.</p></div>'+(rows||'<div class="card c12 empty">لا توجد امتحانات منشورة لمجموعتك.</div>')+'</div>';
+  }else{
+   const classesOpts=classes.map(c=>'<option value="'+c.id+'">المرحلة '+c.stage+' · '+hEsc(c.name)+'</option>').join("");
+   const rows=exams.map(e=>'<div class="card c12"><h3>'+hEsc(e.title)+'</h3><p class="muted">'+hEsc(classes.find(c=>c.id===e.class_id)?.name||"المجموعة")+' · '+e.max_score+' درجة</p>'+((sr.data||[]).filter(x=>x.exam_id===e.id).map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(people.get(x.student_id)||"طالب")+'</b><small>'+hEsc(JSON.stringify(x.answers))+'</small></div><div style="min-width:120px"><input id="grade_'+x.id+'" type="number" min="0" max="'+e.max_score+'" value="'+(x.score??"")+'" placeholder="الدرجة"></div><button class="btn soft" onclick="gradeExam(\''+x.id+'\')">حفظ الدرجة</button></div>').join("")||'<p class="muted">لم تصل إجابات بعد.</p>')+'</div>').join("");
+   root.innerHTML='<div class="grid"><div class="card c12"><h3>إنشاء امتحان</h3><div class="admin-form"><div class="field"><label>عنوان الامتحان</label><input id="newExamTitle" placeholder="عنوان الامتحان"></div><div class="field"><label>المجموعة</label><select id="newExamClass">'+classesOpts+'</select></div><div class="field"><label>التعليمات</label><textarea id="newExamInstructions" rows="3"></textarea></div><div class="grid"><div class="field c6"><label>وقت البداية</label><input id="newExamStart" type="datetime-local"></div><div class="field c6"><label>وقت النهاية</label><input id="newExamEnd" type="datetime-local"></div></div><div class="field"><label>الدرجة الكاملة</label><input id="newExamMax" type="number" min="1" value="100"></div><button class="btn primary" onclick="createExam()">نشر الامتحان</button></div></div><div class="card c12"><h3>إجابات الطلاب والتصحيح</h3></div>'+(rows||'<div class="card c12 empty">لا توجد امتحانات حالياً.</div>')+'</div>';
+  }
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل الامتحانات</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+async function createExam(){
+ const title=$("newExamTitle")?.value.trim(),class_id=$("newExamClass")?.value,instructions=$("newExamInstructions")?.value.trim(),max_score=Number($("newExamMax")?.value||100),start=$("newExamStart")?.value,end=$("newExamEnd")?.value;
+ if(!title||!class_id){toast("اكتب عنوان الامتحان واختر المجموعة");return;}
+ if(start&&end&&new Date(end)<=new Date(start)){toast("موعد النهاية يجب أن يكون بعد البداية");return;}
+ try{const r=await window.hawzaClient.from("exams").insert({class_id,teacher_id:currentProfile.id,title,instructions,max_score,starts_at:start?new Date(start).toISOString():null,ends_at:end?new Date(end).toISOString():null});if(r.error)throw r.error;toast("تم نشر الامتحان");renderExamsPage()}catch(e){toast(e.message||"تعذر نشر الامتحان")}
+}
+async function submitExam(exam_id){
+ const answer=$("examAnswer_"+exam_id)?.value.trim();if(!answer){toast("اكتب إجابتك قبل الإرسال");return;}
+ try{const r=await window.hawzaClient.from("exam_submissions").insert({exam_id,student_id:currentProfile.id,answers:{text:answer},submitted_at:new Date().toISOString()});if(r.error)throw r.error;toast("تم إرسال إجابتك");renderExamsPage()}catch(e){toast(e.message||"تعذر إرسال الإجابة")}
+}
+async function gradeExam(id){
+ const score=Number($("grade_"+id)?.value);if(!Number.isFinite(score)||score<0){toast("اكتب درجة صحيحة");return;}
+ try{const r=await window.hawzaClient.from("exam_submissions").update({score,graded_by:currentProfile.id}).eq("id",id);if(r.error)throw r.error;toast("تم حفظ الدرجة");renderExamsPage()}catch(e){toast(e.message||"تعذر حفظ الدرجة")}
+}
+async function renderHomeworkPage(){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل الواجبات…</div>';
+ if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض الواجبات.</div>';return;}
+ try{
+  const api=window.hawzaClient,[hr,cr,sr,pr]=await Promise.all([
+   api.from("homework").select("id,class_id,lesson_id,teacher_id,title,instructions,due_at").order("created_at",{ascending:false}),
+   api.from("hawza_classes").select("id,stage,name"),
+   api.from("homework_submissions").select("id,homework_id,student_id,answer_text,submitted_at,grade,feedback"),
+   api.from("profiles").select("id,display_name,role")
+  ]);
+  for(const r of [hr,cr,sr,pr])if(r.error)throw r.error;
+  const hw=hr.data||[],classes=cr.data||[],people=new Map((pr.data||[]).map(x=>[x.id,x.display_name]));
+  if(role==="student"){
+   const rows=hw.map(x=>'<div class="card c12"><h3>'+hEsc(x.title)+'</h3><p class="muted">'+hEsc(classes.find(c=>c.id===x.class_id)?.name||"المجموعة")+' · آخر موعد '+(x.due_at?new Date(x.due_at).toLocaleString("ar-IQ"):"غير محدد")+'</p><p>'+hEsc(x.instructions||"")+'</p><div class="field"><label>إجابتك أو ملاحظتك</label><textarea id="hwAnswer_'+x.id+'" rows="3"></textarea></div><button class="btn primary" onclick="submitHomework(\''+x.id+'\')">تسليم الواجب</button><p class="muted">الدرجة: '+((sr.data||[]).find(y=>y.homework_id===x.id&&y.student_id===currentProfile.id)?.grade??"بانتظار التصحيح")+'</p></div>').join("");
+   root.innerHTML='<div class="grid"><div class="card c12"><h3>واجباتي</h3></div>'+(rows||'<div class="card c12 empty">لا توجد واجبات منشورة.</div>')+'</div>';
+  }else{
+   const classesOpts=classes.map(c=>'<option value="'+c.id+'">المرحلة '+c.stage+' · '+hEsc(c.name)+'</option>').join("");
+   const rows=hw.map(x=>'<div class="card c12"><h3>'+hEsc(x.title)+'</h3><p class="muted">'+hEsc(classes.find(c=>c.id===x.class_id)?.name||"المجموعة")+'</p>'+((sr.data||[]).filter(y=>y.homework_id===x.id).map(y=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(people.get(y.student_id)||"طالب")+'</b><small>'+hEsc(y.answer_text||"")+'</small></div><input id="hwGrade_'+y.id+'" type="number" min="0" placeholder="الدرجة" value="'+(y.grade??"")+'"><button class="btn soft" onclick="gradeHomework(\''+y.id+'\')">حفظ</button></div>').join("")||'<p class="muted">لا توجد تسليمات بعد.</p>')+'</div>').join("");
+   root.innerHTML='<div class="grid"><div class="card c12"><h3>إضافة واجب</h3><div class="field"><label>عنوان الواجب</label><input id="newHomeworkTitle"></div><div class="field"><label>المجموعة</label><select id="newHomeworkClass">'+classesOpts+'</select></div><div class="field"><label>التعليمات</label><textarea id="newHomeworkInstructions" rows="3"></textarea></div><div class="field"><label>آخر موعد للتسليم</label><input id="newHomeworkDue" type="datetime-local"></div><button class="btn primary" onclick="createHomework()">نشر الواجب</button></div><div class="card c12"><h3>تسليمات الطلاب</h3></div>'+(rows||'<div class="card c12 empty">لا توجد واجبات حالياً.</div>')+'</div>';
+  }
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل الواجبات</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+async function createHomework(){
+ const title=$("newHomeworkTitle")?.value.trim(),class_id=$("newHomeworkClass")?.value,instructions=$("newHomeworkInstructions")?.value.trim(),due=$("newHomeworkDue")?.value;
+ if(!title||!class_id){toast("اكتب عنوان الواجب واختر المجموعة");return;}
+ try{const r=await window.hawzaClient.from("homework").insert({class_id,teacher_id:currentProfile.id,title,instructions,due_at:due?new Date(due).toISOString():null});if(r.error)throw r.error;toast("تم نشر الواجب");renderHomeworkPage()}catch(e){toast(e.message||"تعذر نشر الواجب")}
+}
+async function submitHomework(homework_id){
+ const answer_text=$("hwAnswer_"+homework_id)?.value.trim();if(!answer_text){toast("اكتب إجابتك أولاً");return;}
+ try{const r=await window.hawzaClient.from("homework_submissions").insert({homework_id,student_id:currentProfile.id,answer_text});if(r.error)throw r.error;toast("تم تسليم الواجب");renderHomeworkPage()}catch(e){toast(e.message||"تعذر تسليم الواجب")}
+}
+async function gradeHomework(id){
+ const grade=Number($("hwGrade_"+id)?.value);if(!Number.isFinite(grade)||grade<0){toast("اكتب درجة صحيحة");return;}
+ try{const r=await window.hawzaClient.from("homework_submissions").update({grade,graded_by:currentProfile.id}).eq("id",id);if(r.error)throw r.error;toast("تم حفظ درجة الواجب");renderHomeworkPage()}catch(e){toast(e.message||"تعذر حفظ الدرجة")}
+}
+async function renderMessagesPage(){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل الرسائل والتنبيهات…</div>';
+ if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض التنبيهات.</div>';return;}
+ try{
+  const api=window.hawzaClient,[nr,cr,mr]=await Promise.all([
+   api.from("notifications").select("id,title,body,created_at,read_at").eq("recipient_id",currentProfile.id).order("created_at",{ascending:false}),
+   api.from("hawza_classes").select("id,stage,name"),
+   api.from("class_messages").select("id,class_id,sender_id,body,created_at").order("created_at",{ascending:false})
+  ]);
+  if(nr.error)throw nr.error;if(cr.error)throw cr.error;if(mr.error)throw mr.error;
+  const classes=cr.data||[],classOpts=classes.map(c=>'<option value="'+c.id+'">المرحلة '+c.stage+' · '+hEsc(c.name)+'</option>').join("");
+  const notifications=(nr.data||[]).map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(x.title)+'</b><small>'+new Date(x.created_at).toLocaleString("ar-IQ")+'</small><p>'+hEsc(x.body||"")+'</p></div>'+(x.read_at?'<span class="tag">مقروء</span>':'<button class="btn soft" onclick="markNotificationRead(\''+x.id+'\')">تحديد كمقروء</button>')+'</div>').join("");
+  const messages=(mr.data||[]).map(x=>'<div class="listrow"><div style="flex:1"><b>'+hEsc(classes.find(c=>c.id===x.class_id)?.name||"صف")+'</b><small>'+new Date(x.created_at).toLocaleString("ar-IQ")+'</small><p>'+hEsc(x.body)+'</p></div></div>').join("");
+  root.innerHTML='<div class="grid"><div class="card c12"><h3>إشعاراتك</h3>'+(notifications||'<div class="empty">لا توجد إشعارات جديدة.</div>')+'</div><div class="card c12"><h3>رسائل المجموعات</h3>'+(["student","teacher"].includes(role)?'<div class="field"><label>المجموعة</label><select id="messageClass">'+classOpts+'</select></div><div class="field"><label>رسالتك</label><textarea id="messageBody" rows="2"></textarea></div><button class="btn primary" onclick="sendClassMessage()">إرسال إلى المجموعة</button>':"")+(messages||'<div class="empty">لا توجد رسائل.</div>')+'</div></div>';
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل الرسائل</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+async function markNotificationRead(id){
+ try{const r=await window.hawzaClient.from("notifications").update({read_at:new Date().toISOString()}).eq("id",id);if(r.error)throw r.error;renderMessagesPage()}catch(e){toast(e.message||"تعذر تحديث الإشعار")}
+}
+async function sendClassMessage(){
+ const class_id=$("messageClass")?.value,body=$("messageBody")?.value.trim();if(!class_id||!body){toast("اختر المجموعة واكتب الرسالة");return;}
+ try{const r=await window.hawzaClient.from("class_messages").insert({class_id,sender_id:currentProfile.id,body});if(r.error)throw r.error;toast("تم إرسال الرسالة للمجموعة");renderMessagesPage()}catch(e){toast(e.message||"تعذر إرسال الرسالة")}
+}
+async function renderLibraryPage(){
+ const root=$("pageContent");root.innerHTML='<div class="card c12 empty">جارٍ تحميل المكتبة…</div>';
+ if(!cloudReady||!currentProfile){root.innerHTML='<div class="card c12 empty">سجّل الدخول لعرض مصادر الحوزة.</div>';return;}
+ try{
+  const r=await window.hawzaClient.from("library_resources").select("id,title,author,description,resource_type,external_url,visibility,class_id,created_at").order("created_at",{ascending:false});
+  if(r.error)throw r.error;
+  const rows=(r.data||[]).map(x=>'<div class="card c6"><span class="tag">'+hEsc(x.resource_type)+'</span><h3>'+hEsc(x.title)+'</h3><p class="muted">'+hEsc(x.author||"مؤلف غير محدد")+'</p><p>'+hEsc(x.description||"")+'</p>'+(x.external_url?'<a class="btn soft" href="'+hEsc(x.external_url)+'" target="_blank" rel="noopener">فتح المصدر</a>': '<span class="muted">ملف المصدر سيظهر عند تفعيل الرفع.</span>')+'</div>').join("");
+  root.innerHTML='<div class="grid"><div class="card c12"><h3>مكتبة الحوزة</h3><p class="muted">المصادر المنشورة حسب صلاحية حسابك.</p></div>'+(rows||'<div class="card c12 empty">لا توجد مصادر منشورة بعد.</div>')+'</div>';
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل المكتبة</h3><p class="muted">'+hEsc(e.message||"خطأ")+'</p></div>'}
+}
+
 const renderBase=render;
 render=function(k){
  if(k==="home"){ $("pageContent").innerHTML=customHome();return; }
