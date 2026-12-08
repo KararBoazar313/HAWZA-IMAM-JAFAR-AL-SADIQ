@@ -1067,5 +1067,13 @@ import { createClient } from "https://esm.sh/@neondatabase/neon-js";
 const dbUrl = "https://ep-wandering-wildflower-bhas2hdw.c-10.eu-central-1.aws.neon.tech/hawza";
 window.hawzaClient = createClient(dbUrl);
 const status = document.getElementById("connectionStatus");
-if(status) status.textContent = "الاتصال بقاعدة بيانات الحوزة جاهز. سجّل الدخول بحساب معتمد.";
+if(status) status.textContent = "جارٍ التحقق من الوصول إلى قاعدة بيانات الحوزة…";
+try {
+  const health = await window.hawzaClient.rpc("get_my_profile");
+  if (health.error) throw health.error;
+  if (status) status.textContent = "تم الاتصال بخدمة الحوزة. سجّل الدخول بحساب معتمد.";
+} catch (error) {
+  console.error("Hawza database health check failed:", error);
+  if (status) status.textContent = "تعذر التحقق من اتصال قاعدة البيانات. حدّث الصفحة أو راجع الإدارة.";
+}
 </script></body></html>
