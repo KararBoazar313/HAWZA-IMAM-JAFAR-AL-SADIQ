@@ -187,9 +187,9 @@ async function neonLogin(){
   const result=await window.hawzaClient.auth.signIn.email({email,password,rememberMe:true});
   currentAuthUser=result.data?.user;
   if(!currentAuthUser?.id)throw new Error("تعذر قراءة هوية الحساب.");
-  const pr=await window.hawzaClient.from("profiles").select("id,display_name,role,is_active").eq("auth_user_id",currentAuthUser.id).maybeSingle();
+  const pr=await window.hawzaClient.rpc("get_my_profile");
   if(pr.error)throw pr.error;
-  currentProfile=pr.data;
+  currentProfile=pr.data||null;
   if(!currentProfile||!currentProfile.is_active){await window.hawzaClient.auth.signOut();currentAuthUser=null;throw new Error("هذا الحساب غير مفعّل في سجل الحوزة. راجع الإدارة.")}
   if(currentProfile.role!==selectedLoginRole){await window.hawzaClient.auth.signOut();currentAuthUser=null;currentProfile=null;throw new Error("نوع الحساب المختار لا يطابق صلاحية هذا البريد. اختَر نوع الحساب الصحيح.");}
   role=currentProfile.role;displayName=currentProfile.display_name||currentAuthUser.name||currentAuthUser.email;cloudReady=true;
