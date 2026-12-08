@@ -215,7 +215,7 @@ async function loadCloudWorkspace(){
  const classes=new Map((cr.data||[]).map(x=>[x.id,x])),teacherNames=new Map((pr.data||[]).map(x=>[x.id,x.display_name]));
  const classIds=["admin","owner"].includes(role)?Array.from(classes.keys()):[...(mr.data||[]).map(x=>x.class_id),...(ar.data||[]).map(x=>x.class_id)];
  myClassStages=["admin","owner"].includes(role)?Array.from({length:10},(_,i)=>i+1):[...new Set(classIds.map(id=>classes.get(id)?.stage).filter(Boolean))];
- const cloudLessons=(lr.data||[]).map(x=>{
+ const cloudLessons=(lr.data||[]).filter(x=>x.status!=="cancelled").map(x=>{
   const cl=classes.get(x.class_id)||{},d=x.starts_at?new Date(x.starts_at):null;
   return {id:x.id,classId:x.class_id,teacherId:x.teacher_id,title:x.title,subject:x.subject||"مادة دراسية",teacher:teacherNames.get(x.teacher_id)||"الأستاذ المكلّف",day:d?new Intl.DateTimeFormat("ar-IQ",{weekday:"long"}).format(d):"حسب الجدول",time:d?new Intl.DateTimeFormat("ar-IQ",{hour:"2-digit",minute:"2-digit"}).format(d):"—",startsAt:x.starts_at,stage:cl.stage||1,group:cl.name||"المجموعة",kind:x.status==="live"?"مباشر":"درس",meetingUrl:x.meeting_url||""};
  });
@@ -402,7 +402,7 @@ async function addHawzaClass(){
 }
 async function assignTeacherToClass(){
  const class_id=$("assignClass")?.value,teacher_id=$("assignTeacher")?.value,subject=$("assignSubject")?.value.trim();if(!class_id||!teacher_id||!subject){toast("اختر المجموعة والأستاذ واكتب المادة");return;}
- try{const r=await window.hawzaClient.from("teacher_assignments").insert({class_id,teacher_id,subject});if(r.error)throw r.error;await window.hawzaClient.from("audit_log").insert({actor_id:currentProfile.id,action:"teacher_assigned",entity_type:"class",entity_id:class_id,details:{subject}});toast("تم حفظ تكليف الأستاذ");renderManagementPage("program")}catch(e){toast(e.message||"تعذر حفظ التكليف")}
+ try{const r=await window.hawzaClient.from("teacher_assignments").upsert({class_id,teacher_id,subject},{onConflict:"class_id,teacher_id,subject",ignoreDuplicates:true});if(r.error)throw r.error;await window.hawzaClient.from("audit_log").insert({actor_id:currentProfile.id,action:"teacher_assigned",entity_type:"class",entity_id:class_id,details:{subject}});toast("تم حفظ تكليف الأستاذ");renderManagementPage("program")}catch(e){toast(e.message||"تعذر حفظ التكليف")}
 }
 async function removeTeacherAssignment(id){
  if(!["admin","owner"].includes(role))return;
@@ -414,9 +414,10 @@ async function cancelScheduleRecord(id){
  if(!confirm("تأكيد إلغاء هذا الموعد؟"))return;
  try{
   const api=window.hawzaClient;
+  const related=await api.from("lessons").select("id").eq("schedule_id",id);if(related.error)throw related.error;
   const r=await api.from("schedules").update({is_active:false}).eq("id",id);if(r.error)throw r.error;
   const l=await api.from("lessons").update({status:"cancelled"}).eq("schedule_id",id);if(l.error)throw l.error;
-  await api.from("lesson_verification_codes").update({valid_until:new Date().toISOString()}).eq("lesson_id",id);
+  for(const item of related.data||[]){const code=await api.from("lesson_verification_codes").update({valid_until:new Date().toISOString()}).eq("lesson_id",item.id);if(code.error)throw code.error;}
   toast("تم إلغاء الموعد");await loadCloudWorkspace();renderManagementPage("program");
  }catch(e){toast(e.message||"تعذر إلغاء الموعد")}
 }
