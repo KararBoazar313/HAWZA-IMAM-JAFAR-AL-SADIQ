@@ -404,9 +404,6 @@ async function getHawzaBearerToken(){
 async function sendProfilePasswordReset(profileId){
  if(!["admin","owner"].includes(role)||!profileId)return;
  try{
-  const existingUsers=await window.hawzaClient.from("profiles").select("username");
-  if(existingUsers.error)throw existingUsers.error;
-  if((existingUsers.data||[]).some(p=>(p.username||"").toLowerCase()===username)){toast("اسم المستخدم مستخدم مسبقاً");return;}
   const token=await getHawzaBearerToken();
   if(!token)throw new Error("تعذر الحصول على جلسة آمنة؛ سجّل الدخول مجدداً.");
   const r=await fetch("https://br-polished-scene-bhd77iht-hawzaaccounts.compute.c-10.eu-central-1.aws.neon.tech/",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({action:"reset-password-email",profile_id:profileId})});
@@ -424,6 +421,9 @@ async function createHawzaAccount(){
  if(kind==="student"&&!classId){toast("اختر مجموعة الطالب الدراسية");return;}
  if(kind==="admin"&&role!=="owner"){toast("تعيين المدراء من صلاحية المالك فقط");return;}
  try{
+  const existingUsers=await window.hawzaClient.from("profiles").select("username");
+  if(existingUsers.error)throw existingUsers.error;
+  if((existingUsers.data||[]).some(p=>(p.username||"").toLowerCase()===username)){toast("اسم المستخدم مستخدم مسبقاً");return;}
   const token=await getHawzaBearerToken();
   if(!token)throw new Error("تعذر الحصول على جلسة آمنة؛ سجّل الدخول مجدداً.");
   const response=await fetch("https://br-polished-scene-bhd77iht-hawzaaccounts.compute.c-10.eu-central-1.aws.neon.tech/",{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify({action:"create",name,role:kind,email,login_code:code,phone,class_id:classId})});
