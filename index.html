@@ -169,6 +169,7 @@ async function submitOwnerPasswordReset(){
 function checkPasswordResetLink(){
  const params=new URLSearchParams(location.search);
  if(params.get("resetPassword")==="1"||params.has("token")){
+  chooseLoginRole("owner");
   $("resetPanel").classList.remove("hidden");
   $("loginEmail").value="kararboazar30@gmail.com";
   $("resetNotice").textContent="وصلت إلى صفحة تعيين كلمة المرور. أدخل كلمة مرور جديدة.";
