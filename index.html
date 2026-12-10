@@ -470,6 +470,9 @@ async function createHawzaAccount(){
   const existingUsers=await window.hawzaClient.from("profiles").select("username");
   if(existingUsers.error)throw existingUsers.error;
   if((existingUsers.data||[]).some(p=>(p.username||"").toLowerCase()===username)){toast("اسم المستخدم مستخدم مسبقاً");return;}
+  const codeAvailability=await window.hawzaClient.rpc("admin_login_code_available",{p_login_code:code});
+  if(codeAvailability.error)throw codeAvailability.error;
+  if(codeAvailability.data!==true){toast("رمز الدخول مستخدم مسبقاً. اختر رمزاً آخر.");return;}
   const authAdmin=window.hawzaClient.auth?.admin;
   if(!authAdmin||typeof authAdmin.createUser!=="function")throw new Error("خدمة إدارة الهويات غير متاحة في جلسة المتصفح. سجّل دخول المالك من المتصفح نفسه ثم أعد المحاولة.");
   const authEmail=hawzaAuthEmailForUsername(username);
