@@ -69,6 +69,25 @@ jobs:
           done
       - name: Sync Android project
         run: npx cap sync android
+      - name: Enforce Android 6 minimum and no maximum SDK cap
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Capacitor 7 supports API 23+. Set the app minimum explicitly.
+          cat >> android/app/build.gradle <<'EOF'
+
+          // Compatibility policy: Android 6 (API 23) and every newer Android release.
+          android {
+            defaultConfig {
+              minSdk 23
+            }
+          }
+          EOF
+          if grep -R -nE 'maxSdkVersion|maxSdk[[:space:]]*=' android/app/src android/app/build.gradle; then
+            echo "A maximum Android SDK limit was found; remove it to keep support open-ended." >&2
+            exit 1
+          fi
+          grep -nE 'minSdk(Version)?[[:space:]]*(=| )[[:space:]]*23|minSdk 23' android/app/build.gradle
       - name: Configure explicit stable APK signing
         shell: bash
         run: |
@@ -186,13 +205,11 @@ jobs:
             echo "APK does not support Android 6 (API 23)"
             exit 1
           fi
-          for api in $(seq 23 37); do
-            if [ "$MIN_SDK" -gt "$api" ]; then
-              echo "Unsupported API level: $api"
-              exit 1
-            fi
-            echo "API $api: manifest minimum SDK is compatible"
-          done
+          if echo "$BADGING" | grep -q "maxSdkVersion:"; then
+            echo "APK declares a maximum Android SDK and would block newer Android versions."
+            exit 1
+          fi
+          echo "Android API 23+: minimum SDK is compatible and no maximum SDK is declared."
           "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
           "$TOOLS/zipalign" -c -v 4 "$APK"
           echo "APK manifest minimum-SDK validation passed for API 23–37 (static check; not an emulator runtime test)."
