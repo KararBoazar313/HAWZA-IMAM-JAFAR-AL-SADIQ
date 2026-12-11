@@ -1135,7 +1135,8 @@ async function requestMedia(kind){
 }
 
 /* Automatic in-app update checker: compares the installed build with the public release manifest. */
-const HAWZA_RELEASE_MANIFEST = "https://kararboazar313.github.io/HAWZA-IMAM-JAFAR-AL-SADIQ/version.json";
+/* Automatic in-app update checker for installed Android builds. */
+const HAWZA_LATEST_RELEASE_API = "https://api.github.com/repos/KararBoazar313/HAWZA-IMAM-AL-SADIQ/releases/latest";
 let hawzaUpdateNoticeShown = false;
 function showHawzaUpdateNotice(release) {
  if (hawzaUpdateNoticeShown || document.getElementById("hawzaUpdateNotice")) return;
@@ -1150,12 +1151,12 @@ function showHawzaUpdateNotice(release) {
  title.textContent = "يتوفر تحديث جديد للحوزة";
  title.style.cssText = "font-size:20px;margin:0 0 10px;color:#082f3a";
  const detail = document.createElement("p");
- detail.textContent = "الإصدار الجديد " + (release.version || "") + (release.releaseNotes ? " — " + release.releaseNotes : "") + ". حدّث التطبيق للحصول على آخر التحسينات.";
+ detail.textContent = "الإصدار الجديد " + release.version + ". حدّث التطبيق للحصول على آخر التحسينات.";
  detail.style.cssText = "font-size:13px;line-height:2;color:#607b80;margin:0 0 18px";
  const actions = document.createElement("div");
  actions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap";
  const download = document.createElement("a");
- download.href = release.androidDownloadUrl;
+ download.href = "https://github.com/KararBoazar313/HAWZA-IMAM-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk";
  download.target = "_blank";
  download.rel = "noopener";
  download.textContent = "تحميل التحديث";
@@ -1172,19 +1173,19 @@ function showHawzaUpdateNotice(release) {
 }
 async function checkHawzaAppUpdate() {
  try {
-  const [buildResponse, latestResponse] = await Promise.all([
-   fetch("./app-build.json?check=" + Date.now(), {cache:"no-store"}),
-   fetch(HAWZA_RELEASE_MANIFEST + "?check=" + Date.now(), {cache:"no-store"})
-  ]);
-  if (!latestResponse.ok) return;
-  let installedResponse = buildResponse;
+  if (!window.Capacitor || typeof window.Capacitor.isNativePlatform !== "function" || !window.Capacitor.isNativePlatform()) return;
+  let installedResponse = await fetch("./app-build.json?check=" + Date.now(), {cache:"no-store"});
   if (!installedResponse.ok) installedResponse = await fetch("./version.json?check=" + Date.now(), {cache:"no-store"});
   if (!installedResponse.ok) return;
   const installed = await installedResponse.json();
+  const latestResponse = await fetch(HAWZA_LATEST_RELEASE_API, {cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});
+  if (!latestResponse.ok) return;
   const latest = await latestResponse.json();
+  const version = String(latest.tag_name || "").replace(/^v/,"");
+  const parts = version.split(".");
+  const latestCode = Number(parts[parts.length-1] || 0);
   const installedCode = Number(installed.versionCode || 0);
-  const latestCode = Number(latest.versionCode || 0);
-  if (latestCode > installedCode && latest.androidDownloadUrl) showHawzaUpdateNotice(latest);
+  if (latestCode > installedCode && latest.tag_name) showHawzaUpdateNotice({version});
  } catch (error) {
   console.debug("Hawza update check unavailable:", error);
  }
