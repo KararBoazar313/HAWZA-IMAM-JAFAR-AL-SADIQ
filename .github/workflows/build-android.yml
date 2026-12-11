@@ -37,24 +37,25 @@ jobs:
         run: npm install
       - name: Prepare web app
         run: npm run copy:web
-      - name: Restore stable Android debug signing key
+      - name: Restore stable Android signing key
         uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: hawza-android-debug-signing-v1
-      - name: Create persistent debug signing key when cache is empty
+          path: ${{ github.workspace }}/.android/debug.keystore
+          key: hawza-android-signing-v2
+      - name: Create or restore stable Android signing key
         shell: bash
         run: |
-          mkdir -p "$HOME/.android"
-          if [ ! -f "$HOME/.android/debug.keystore" ]; then
+          mkdir -p "$GITHUB_WORKSPACE/.android" "$HOME/.android"
+          if [ ! -s "$GITHUB_WORKSPACE/.android/debug.keystore" ]; then
             keytool -genkeypair -v \
-              -keystore "$HOME/.android/debug.keystore" \
+              -keystore "$GITHUB_WORKSPACE/.android/debug.keystore" \
               -storepass android -keypass android \
-              -alias androiddebugkey \
-              -keyalg RSA -keysize 2048 -validity 10000 \
-              -dname "CN=Android Debug,O=Android,C=US"
+              -alias hawza-release-key \
+              -keyalg RSA -keysize 3072 -validity 10000 \
+              -dname "CN=Hawza Imam Jafar al-Sadiq,O=Hawza,C=US"
           fi
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
+          cp "$GITHUB_WORKSPACE/.android/debug.keystore" "$HOME/.android/debug.keystore"
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias hawza-release-key
       - name: Generate Android project
         run: npx cap add android
       - name: Use Google-hosted Maven Central mirror
@@ -117,7 +118,7 @@ jobs:
   compatibility:
     needs: build
     runs-on: ubuntu-latest
-    name: Validate APK compatibility (Android 6–17)
+    name: Validate APK SDK compatibility (Android API 23–37)
     steps:
       - name: Download built APK
         uses: actions/download-artifact@v4
@@ -154,4 +155,4 @@ jobs:
           done
           "$TOOLS/apksigner" verify --verbose --print-certs "$APK"
           "$TOOLS/zipalign" -c -v 4 "$APK"
-          echo "APK static compatibility validation passed for API 23–37."
+          echo "APK manifest minimum-SDK validation passed for API 23–37 (static check; not an emulator runtime test)."
