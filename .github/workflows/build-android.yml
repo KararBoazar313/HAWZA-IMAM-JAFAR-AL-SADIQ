@@ -57,14 +57,34 @@ jobs:
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
       - name: Generate Android project
         run: npx cap add android
+      - name: Use Google-hosted Maven Central mirror
+        shell: bash
+        run: |
+          for file in android/settings.gradle android/build.gradle; do
+            if [ -f "$file" ]; then
+              sed -i "/mavenCentral()/i\\        maven { url 'https://maven-central.storage-download.googleapis.com/maven2' }" "$file"
+            fi
+          done
       - name: Sync Android project
         run: npx cap sync android
       - name: Set Android version code
         working-directory: android
         run: sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/" app/build.gradle
-      - name: Build debug APK
+      - name: Build debug APK with dependency retry
         working-directory: android
-        run: ./gradlew assembleDebug
+        shell: bash
+        run: |
+          for attempt in 1 2 3 4; do
+            if ./gradlew assembleDebug --no-daemon --max-workers=2; then
+              exit 0
+            fi
+            if [ "$attempt" -lt 4 ]; then
+              echo "Gradle build failed; retrying after Maven rate-limit cooldown (attempt $attempt/4)."
+              sleep $((attempt * 25))
+            fi
+          done
+          echo "Gradle build failed after four attempts." >&2
+          exit 1
       - name: Verify APK package and signature
         shell: bash
         run: |
