@@ -601,6 +601,50 @@ async function saveOwnerManagedProfile(id){
  }catch(e){toast(e.message||"تعذر حفظ تعديلات الحساب");}
 }
 
+
+async function setProfileLoginCode(profileId){
+ if(role!=="owner"||!cloudReady||!profileId){toast("تغيير رموز دخول الحسابات متاح لمالك التطبيق فقط");return;}
+ const code=prompt("اكتب رمز الدخول الجديد (8–12 حرفاً أو رقماً إنجليزياً):");
+ if(code===null)return;
+ const normalized=code.trim().toLowerCase();
+ if(!/^[a-z0-9]{8,12}$/.test(normalized)){toast("الرمز يجب أن يتكون من 8 إلى 12 حرفاً أو رقماً إنجليزياً");return;}
+ try{
+  const [accounts,available]=await Promise.all([
+   window.hawzaClient.rpc("owner_list_profiles_full"),
+   window.hawzaClient.rpc("admin_login_code_available",{p_login_code:normalized})
+  ]);
+  if(accounts.error)throw accounts.error;
+  if(available.error)throw available.error;
+  if(available.data!==true)throw new Error("رمز الدخول مستخدم مسبقاً. اختر رمزاً آخر.");
+  const target=(accounts.data||[]).find(x=>x.id===profileId);
+  if(!target)throw new Error("الحساب غير موجود.");
+  if(target.role!=="owner"){
+   const admin=window.hawzaClient.auth?.admin;
+   if(!admin||typeof admin.setUserPassword!=="function")throw new Error("خدمة تغيير رمز دخول هوية المنتسب غير متاحة في جلسة المالك الحالية.");
+   if(!target.auth_user_id)throw new Error("لا يوجد معرّف دخول مرتبط بهذا الحساب.");
+   const changed=await admin.setUserPassword({userId:target.auth_user_id,newPassword:normalized});
+   if(changed?.error)throw changed.error;
+  }
+  const saved=await window.hawzaClient.rpc("admin_set_login_code",{p_profile_id:profileId,p_login_code:normalized});
+  if(saved.error)throw saved.error;
+  if(saved.data!==true)throw new Error("لم يتم تأكيد حفظ رمز الدخول في سجل الحوزة.");
+  toast("تم تغيير رمز الدخول للحساب المحدد. سلّم الرمز الجديد لصاحبه بطريقة آمنة.");
+  renderManagementPage("students");
+ }catch(e){toast(e?.message||"تعذر تغيير رمز الدخول");}
+}
+async function setProfileActive(profileId,active){
+ if(!["admin","owner"].includes(role)||!cloudReady||!profileId)return;
+ const promptText=active?"تأكيد إعادة تفعيل هذا الحساب؟":"تأكيد إيقاف هذا الحساب؟ لن تُحذف بياناته أو سجلاته.";
+ if(!confirm(promptText))return;
+ try{
+  const r=await window.hawzaClient.rpc("admin_set_profile_active",{p_profile_id:profileId,p_active:!!active});
+  if(r.error)throw r.error;
+  if(r.data!==true)throw new Error("لم يتم تأكيد تغيير حالة الحساب.");
+  toast(active?"تم تفعيل الحساب":"تم إيقاف الحساب مع الاحتفاظ بسجلاته");
+  renderManagementPage("students");
+ }catch(e){toast(e?.message||"تعذر تغيير حالة الحساب");}
+}
+
 async function getHawzaBearerToken(){
  const auth=window.hawzaClient?.auth;if(!auth)return null;
  try{
