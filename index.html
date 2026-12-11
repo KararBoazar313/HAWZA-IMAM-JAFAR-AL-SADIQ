@@ -121,6 +121,15 @@ html{background:var(--bg)}body{font-family:"Thmanyah Sans",Tahoma,sans-serif;bac
 .password-eye-wrap .visibility-toggle:active{background:#d7eae5}
 .password-eye-wrap .visibility-toggle svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
 @media(max-width:480px){.password-eye-wrap .visibility-toggle{flex-basis:36px;width:36px;height:36px;min-width:36px;margin-left:-36px}.password-eye-wrap>input{padding-right:54px!important}}
+.profile-edit-head{display:flex;align-items:center;gap:16px;margin:12px 0 20px;flex-wrap:wrap}
+.profile-avatar{width:88px;height:88px;border-radius:26px;background:#e8f4f1;border:1px solid #d5e9e3;display:grid;place-items:center;overflow:hidden;font-size:32px;color:#0b6670;flex:none}
+.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.hawza-modal-overlay{position:fixed;inset:0;z-index:100000;background:#061d2ac9;display:grid;place-items:center;padding:12px}
+.hawza-modal-panel{width:min(760px,100%);max-height:92dvh;overflow:auto;background:#fff;border-radius:25px;padding:22px;box-shadow:0 24px 80px #001a2055}
+.owner-permissions-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.permission-option{display:flex;align-items:center;gap:8px;padding:10px;border:1px solid #e3edf0;border-radius:13px;font-size:11px;background:#fbfdfe}
+.permission-option input{accent-color:#126b78;width:17px;height:17px}
+@media(max-width:600px){.hawza-modal-overlay{padding:0;align-items:end}.hawza-modal-panel{width:100%;max-height:94dvh;border-radius:24px 24px 0 0;padding:17px 14px}.owner-permissions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><div class="logo">✦</div><div><b>حوزة الإمام جعفر الصادق (عليه السلام)</b><small>منظومة الدراسة الحوزوية الإلكترونية</small></div></div><div class="top-actions"><button class="iconbtn" id="logoutButton" type="button" onclick="neonLogout()">⇥ خروج وتبديل الحساب</button><button class="langbtn" onclick="toggleLanguage()" id="langBtn">فارسی</button><button class="iconbtn" onclick="showPage(&quot;about&quot;)">ⓘ عن الحوزة</button></div></header>
@@ -128,7 +137,7 @@ html{background:var(--bg)}body{font-family:"Thmanyah Sans",Tahoma,sans-serif;bac
 <div id="loginScreen" class="login-wrap"><div class="login-card"><div class="owner-access-card" style="margin:0 0 18px;padding:14px 15px;border-radius:17px;border:1px solid #c9a85b;background:linear-gradient(135deg,#102b29,#19433b);color:#fff;text-align:right"><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><div><div style="font-size:10px;letter-spacing:.5px;color:#dfc98e">الصلاحية العليا · المستوى الأول</div><b style="display:block;font-size:17px;margin-top:3px">مالك التطبيق</b><div style="font-size:10px;color:#d5e1dc;margin-top:4px">خاص بالشيخ كرار بوعذار · دخول محمي بهوية المالك</div></div><div style="width:42px;height:42px;border-radius:14px;background:#d7c18b;color:#18362e;display:grid;place-items:center;font-size:22px">♛</div></div></div><div class="login-logo">✦</div><h1 style="font-size:23px;color:var(--deep);margin:0 0 8px">مرحباً بك في الحوزة</h1><p class="muted">اختَر نوع حسابك أولاً، ثم أدخل بيانات الدخول التي تسلّمتها من إدارة الحوزة.</p><div class="login-role-grid" id="loginRoleGrid"><button type="button" class="login-role selected" data-login-role="student" onclick="chooseLoginRole('student')"><span>🎓</span>الطالب</button><button type="button" class="login-role" data-login-role="teacher" onclick="chooseLoginRole('teacher')"><span>📚</span>الأستاذ</button><button type="button" class="login-role" data-login-role="admin" onclick="chooseLoginRole('admin')"><span>🛡️</span>الإدارة</button><button type="button" class="login-role owner-role" data-login-role="owner" onclick="chooseLoginRole('owner')"><span>♛</span>مالك التطبيق</button><button type="button" class="login-role guest-role" onclick="guestLogin()"><span>◉</span>الدخول كضيف</button></div><div class="field" id="loginUsernameField"><label>اسم المستخدم</label><input id="loginUsername" type="text" placeholder="مثال: karar313" autocomplete="username" minlength="3" maxlength="24" dir="ltr" onkeydown="if(event.key==='Enter')neonLogin()"></div><div class="field hidden" id="loginEmailField"><label>البريد الإلكتروني للمالك</label><input id="loginEmail" type="email" placeholder="البريد المعتمد لحساب المالك" autocomplete="username" dir="ltr"></div><div class="field"><label>رمز الدخول الخاص بك</label><input id="loginCode" type="password" placeholder="أدخل رمزك المكوّن من 8–12 خانة" autocomplete="current-password" minlength="8" maxlength="12" dir="ltr" onkeydown="if(event.key==='Enter')neonLogin()"></div><div class="field hidden" id="loginPasswordField"><label>كلمة مرور المالك</label><input id="loginPassword" type="password" placeholder="كلمة مرور حساب المالك" autocomplete="current-password" dir="ltr" onkeydown="if(event.key==='Enter')neonLogin()"></div><div id="loginError" class="hidden" style="font-size:11px;color:#b6655d;margin:8px 0 12px" role="alert"></div><button id="loginButton" class="btn primary" style="width:100%;padding:14px" onclick="neonLogin()">الدخول الآمن إلى المنظومة ←</button><button type="button" id="ownerResetButton" class="hidden" onclick="requestOwnerPasswordReset()" style="display:block;width:100%;margin-top:12px;border:0;background:transparent;color:#176c83;font:inherit;font-size:12px;cursor:pointer">نسيت كلمة مرور المالك؟ إرسال رابط استعادة إلى البريد</button><div id="resetNotice" class="hidden" role="status" style="margin-top:12px;padding:12px;border-radius:12px;background:#edf7f3;color:#175447;font-size:11px"></div><div id="resetPanel" class="hidden" style="margin-top:14px;padding:16px;border:1px solid #d6e5e3;border-radius:16px;background:#f8fbfa"><b style="display:block;margin-bottom:10px;color:#102f35">تعيين كلمة مرور جديدة</b><label for="newOwnerPassword" style="display:block;font-size:11px;margin:8px 0">كلمة المرور الجديدة</label><input id="newOwnerPassword" type="password" minlength="8" autocomplete="new-password" placeholder="8 أحرف على الأقل" dir="ltr" style="width:100%;padding:12px;border:1px solid #d5e2e2;border-radius:10px"><label for="confirmOwnerPassword" style="display:block;font-size:11px;margin:10px 0 8px">تأكيد كلمة المرور</label><input id="confirmOwnerPassword" type="password" minlength="8" autocomplete="new-password" placeholder="أعد كتابة كلمة المرور" dir="ltr" style="width:100%;padding:12px;border:1px solid #d5e2e2;border-radius:10px"><button type="button" class="btn primary" onclick="submitOwnerPasswordReset()" style="width:100%;margin-top:12px">حفظ كلمة المرور</button><div id="resetError" class="hidden" style="color:#b6655d;font-size:11px;margin-top:8px"></div></div><div style="margin-top:17px;padding:13px;border-radius:16px;background:#f2f8f8;border:1px solid #e0ecec"><b style="font-size:12px;color:var(--deep)">دخول خاص بمنتسبي الحوزة</b><p class="muted" style="font-size:10px;margin:6px 0 0">لا يوجد تسجيل ذاتي. تنشئ الإدارة الحسابات وتحدد الدور والمرحلة والقسم، ثم تسلّم بيانات الدخول لصاحب الحساب.</p></div><div id="connectionStatus" class="muted" style="font-size:10px;margin-top:12px">جارٍ تهيئة الاتصال الآمن بقاعدة بيانات الحوزة…</div></div><div class="footer">إعداد التطبيق: الشيخ كرار بوعذار</div></div><div id="workspace" class="layout hidden"><aside class="sidebar"><div class="side-title">القائمة الرئيسية</div><nav class="navlist" id="sideNav"></nav><div class="side-bottom">✦ حوزة الإمام جعفر الصادق (ع)<br>منظومة تعليمية خاصة بطلاب وأساتذة الحوزة.</div></aside><main class="main"><div class="pagehead"><div><h1 id="pageTitle">الرئيسية</h1><p id="pageSub">نظرة عامة على نشاطك الدراسي</p></div><div class="date" id="todayDate"></div></div><section id="pageContent"></section><div class="footer">حوزة الإمام جعفر الصادق (عليه السلام) · إعداد التطبيق: الشيخ كرار بوعذار</div></main></div>
 <nav id="mobileNav" class="mobilebar hidden"></nav></div>
 <script>
-const icons={home:"⌂",stages:"▦",program:"◷",schedule:"▦",lessons:"▣",attendance:"✓",homework:"✎",reports:"▤",summaries:"✎",exams:"◇",students:"♙",library:"▥",messages:"✉",profile:"◎",manage:"⚙",about:"✦",owner:"♛",appIdentity:"◈",appDesign:"▧",appUpdates:"↻",appSettings:"⚙"};
+const icons={home:"⌂",stages:"▦",program:"◷",schedule:"▦",lessons:"▣",attendance:"✓",homework:"✎",reports:"▤",summaries:"✎",exams:"◇",students:"♙",library:"▥",messages:"✉",profile:"◎",manage:"⚙",about:"✦",owner:"♛",appIdentity:"◈",appDesign:"▧",appUpdates:"↻",appSettings:"⚙",updates:"↻",accountManagement:"♙"};
 const labels={home:"الرئيسية",stages:"المراحل والأقسام",program:"البرنامج الدراسي",schedule:"الجدول الدراسي",lessons:"المحاضرات والدروس",attendance:"الحضور والغياب",homework:"الواجبات والتسليمات",reports:"التقارير",summaries:"الخلاصات العلمية",exams:"الامتحانات والدرجات",students:"الطلاب والأساتذة",library:"المكتبة والمراجع",messages:"الإشعارات",profile:"الملف الشخصي",manage:"إدارة الحوزة",about:"عن الحوزة",owner:"مالك التطبيق",appIdentity:"اسم وهوية التطبيق",appDesign:"تصميم وأيقونة التطبيق",appUpdates:"إدارة التحديثات",appSettings:"إعدادات التطبيق",updates:"التحديثات",accountManagement:"إدارة الحسابات والملفات الشخصية"};
 const descriptions={home:"نظرة عامة على نشاطك الدراسي",stages:"إدارة المراحل والصفوف والمجموعات",program:"توزيع الكتب والمواد والأساتذة والأوقات",schedule:"مواعيد الدروس والمواد المقررة",lessons:"الدروس المسجلة والمباشرة",attendance:"متابعة سجل الحضور والتحقق",homework:"الواجبات المقررة وتسليمات الطلاب",reports:"متابعة التقارير العلمية",summaries:"خلاصاتك وملاحظاتك الدراسية",exams:"الاختبارات والنتائج",students:"إدارة الصفوف والمنتسبين",library:"المصادر والكتب المعتمدة",messages:"آخر التنبيهات والتحديثات",profile:"بيانات الحساب والصلاحيات",manage:"لوحة الإشراف والإدارة العليا",about:"معلومات المنظومة والحوزة",owner:"لوحة مستقلة لإدارة التطبيق نفسه",appIdentity:"اسم التطبيق وبياناته التعريفية",appDesign:"الهوية البصرية والأيقونة والألوان",appUpdates:"إدارة إصدارات Android والتنزيل داخل التطبيق",appSettings:"اللغات والأذونات والإعدادات العامة",updates:"آخر إصدار متاح وسجل تغييرات التطبيق",accountManagement:"تعديل بيانات الحسابات والصور والأدوار والمرحلة وصلاحيات الصفحات"};
 let role="student",selectedLoginRole="student",current="home",activeLessonId=null,lang=(function(){try{return localStorage.getItem("hawza_language")==="fa"?"fa":"ar"}catch(e){return "ar"}})(),displayName="زائر تجريبي",demoCode="";
@@ -275,6 +284,7 @@ function defaultPagesForRole(r){
  return ["home","about","library","updates"];
 }
 function canAccessHawzaPage(page){
+ if(page==="classroom")return ["student","teacher","admin","owner"].includes(role);
  const ownerPages=["owner","appIdentity","appDesign","appUpdates","appSettings","accountManagement"];
  if(ownerPages.includes(page))return role==="owner";
  const base=defaultPagesForRole(role);
@@ -1314,62 +1324,124 @@ async function requestMedia(kind){
 
 /* Automatic in-app update checker: compares the installed build with the public release manifest. */
 /* Automatic in-app update checker for installed Android builds. */
-const HAWZA_LATEST_RELEASE_API = "https://api.github.com/repos/KararBoazar313/HAWZA-IMAM-AL-SADIQ/releases/latest";
-let hawzaUpdateNoticeShown = false;
-function showHawzaUpdateNotice(release) {
- if (hawzaUpdateNoticeShown || document.getElementById("hawzaUpdateNotice")) return;
- hawzaUpdateNoticeShown = true;
- const overlay = document.createElement("div");
- overlay.id = "hawzaUpdateNotice";
- overlay.dir = "rtl";
- overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#061e25b8;display:grid;place-items:center;padding:18px";
- const panel = document.createElement("section");
- panel.style.cssText = "width:min(440px,100%);background:#fff;border-radius:22px;padding:24px;box-shadow:0 24px 80px #001a2055;color:#163941;font-family:Tahoma,sans-serif;text-align:right";
- const title = document.createElement("h2");
- title.textContent = "يتوفر تحديث جديد للحوزة";
- title.style.cssText = "font-size:20px;margin:0 0 10px;color:#082f3a";
- const detail = document.createElement("p");
- detail.textContent = "الإصدار الجديد " + release.version + ". حدّث التطبيق للحصول على آخر التحسينات.";
- detail.style.cssText = "font-size:13px;line-height:2;color:#607b80;margin:0 0 18px";
- const actions = document.createElement("div");
- actions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap";
- const download = document.createElement("a");
- download.href = "https://github.com/KararBoazar313/HAWZA-IMAM-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk";
- download.target = "_self";
- download.rel = "noopener";
- download.textContent = "تحميل التحديث";
- download.style.cssText = "display:inline-block;background:linear-gradient(110deg,#082f3a,#12627a);color:white;text-decoration:none;padding:12px 18px;border-radius:13px;font-size:13px;font-weight:bold";
- const later = document.createElement("button");
- later.type = "button";
- later.textContent = "لاحقاً";
- later.style.cssText = "background:#edf4f3;color:#31565d;padding:12px 18px;border-radius:13px;font-size:13px";
- later.addEventListener("click",()=>overlay.remove());
- actions.append(download,later);
- panel.append(title,detail,actions);
- overlay.append(panel);
- document.body.append(overlay);
+const HAWZA_LATEST_RELEASE_API="https://api.github.com/repos/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest";
+let hawzaUpdateNoticeShown=false;
+let hawzaLatestReleaseCache=null;
+function getHawzaUpdateBridge(){return window.Capacitor?.Plugins?.UpdateInstaller||null;}
+async function getInstalledHawzaVersion(){
+ const bridge=getHawzaUpdateBridge();
+ if(bridge?.getAppInfo){
+  const info=await bridge.getAppInfo();
+  return {version:info.versionName||"—",versionCode:Number(info.versionCode||0)};
+ }
+ return {version:"نسخة الويب أو إصدار قديم",versionCode:0};
 }
-async function checkHawzaAppUpdate() {
- try {
-  if (!window.Capacitor || typeof window.Capacitor.isNativePlatform !== "function" || !window.Capacitor.isNativePlatform()) return;
-  let installedResponse = await fetch("./app-build.json?check=" + Date.now(), {cache:"no-store"});
-  if (!installedResponse.ok) installedResponse = await fetch("./version.json?check=" + Date.now(), {cache:"no-store"});
-  if (!installedResponse.ok) return;
-  const installed = await installedResponse.json();
-  const latestResponse = await fetch(HAWZA_LATEST_RELEASE_API, {cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});
-  if (!latestResponse.ok) return;
-  const latest = await latestResponse.json();
-  const version = String(latest.tag_name || "").replace(/^v/,"");
-  const parts = version.split(".");
-  const latestCode = Number(parts[parts.length-1] || 0);
-  const installedCode = Number(installed.versionCode || 0);
-  if (latestCode > installedCode && latest.tag_name) showHawzaUpdateNotice({version});
- } catch (error) {
-  console.debug("Hawza update check unavailable:", error);
+async function getLatestHawzaRelease(){
+ const response=await fetch(HAWZA_LATEST_RELEASE_API+"?check="+Date.now(),{cache:"no-store",headers:{"Accept":"application/vnd.github+json"}});
+ if(!response.ok)throw new Error("تعذر الاتصال بخدمة إصدارات الحوزة");
+ const release=await response.json();
+ const apk=(release.assets||[]).find(x=>x.name==="Hawza-Jafar-Sadiq.apk");
+ const tag=String(release.tag_name||"").replace(/^v/,"");
+ const code=Number(tag.split(".").pop()||0);
+ const body=String(release.body||"");
+ const hashMatch=body.match(/SHA256_APK\s*[:=]\s*([a-f0-9]{64})/i);
+ if(!tag||!Number.isFinite(code)||code<=0)throw new Error("بيانات رقم الإصدار المنشور غير مكتملة");
+ const latest={version:tag,versionCode:code,notes:body.replace(/SHA256_APK\s*[:=]\s*[a-f0-9]{64}/ig,"").trim(),apkUrl:apk?.browser_download_url||"",sha256:hashMatch?.[1]?.toLowerCase()||"",publishedAt:release.published_at||release.created_at||"",htmlUrl:release.html_url||""};
+ hawzaLatestReleaseCache=latest;
+ return latest;
+}
+function closeHawzaUpdateNotice(){
+ const overlay=$("hawzaUpdateNotice");
+ if(overlay)overlay.remove();
+ hawzaUpdateNoticeShown=false;
+}
+function openHawzaUpdateNotice(release){
+ if(hawzaUpdateNoticeShown||$("hawzaUpdateNotice"))return;
+ hawzaUpdateNoticeShown=true;
+ const overlay=document.createElement("div");
+ overlay.id="hawzaUpdateNotice";
+ overlay.className="hawza-modal-overlay";
+ overlay.dir="rtl";
+ overlay.innerHTML='<section class="hawza-modal-panel" style="max-width:470px"><h2 style="margin:0 0 9px;color:#082f3a">يتوفر تحديث جديد للحوزة</h2><p class="muted">الإصدار الحالي: <b id="hawzaCurrentVersion">—</b></p><p class="muted">الإصدار الجديد: <b>v'+hEsc(release.version)+'</b></p><p class="muted" id="hawzaUpdateMessage">'+hEsc(release.notes||"يتضمن هذا الإصدار تحسينات وإصلاحات للمنظومة.")+'</p><div class="progress"><span id="hawzaUpdateProgress" style="width:0%"></span></div><small id="hawzaUpdateProgressText" class="muted">سينزّل التطبيق الملف ويتحقق منه قبل فتح مثبت أندرويد.</small><div class="actions" style="margin-top:16px"><button class="btn primary" id="hawzaUpdateInstallButton">تنزيل وتثبيت التحديث</button><button class="btn outline" id="hawzaUpdateLaterButton">لاحقاً</button></div></section>';
+ document.body.appendChild(overlay);
+ getInstalledHawzaVersion().then(x=>{const el=$("hawzaCurrentVersion");if(el)el.textContent=x.version;}).catch(()=>{});
+ $("hawzaUpdateLaterButton").onclick=closeHawzaUpdateNotice;
+ $("hawzaUpdateInstallButton").onclick=()=>runHawzaInAppUpdate(release);
+}
+async function runHawzaInAppUpdate(release){
+ const bridge=getHawzaUpdateBridge();
+ const button=$("hawzaUpdateInstallButton"),message=$("hawzaUpdateMessage"),bar=$("hawzaUpdateProgress"),progressText=$("hawzaUpdateProgressText");
+ if(!bridge?.startDownload||!bridge?.getDownloadProgress||!bridge?.installDownloaded){
+  if(message)message.textContent="هذه النسخة لا تحتوي بعد على مُثبّت التحديث الداخلي. ثبّت نسخة التهيئة مرة واحدة؛ بعدها تتم التحديثات من هنا.";
+  if(button){button.disabled=true;button.textContent="يلزم تثبيت نسخة التهيئة الأولى";}
+  return;
+ }
+ if(!release.apkUrl||!release.sha256){
+  if(message)message.textContent="ملف الإصدار أو بصمة SHA-256 غير متوفرة. أوقفنا التنزيل حمايةً للتطبيق.";
+  return;
+ }
+ button.disabled=true;button.textContent="جارٍ بدء التنزيل…";
+ try{
+  const started=await bridge.startDownload({url:release.apkUrl,sha256:release.sha256,version:release.version});
+  const downloadId=Number(started.downloadId);
+  if(!downloadId)throw new Error("تعذر بدء تنزيل التحديث");
+  let complete=false;
+  for(let i=0;i<1800;i++){
+   await new Promise(resolve=>setTimeout(resolve,2000));
+   const state=await bridge.getDownloadProgress({downloadId});
+   const percent=Math.max(0,Math.min(100,Number(state.percent||0)));
+   if(bar)bar.style.width=percent+"%";
+   if(progressText)progressText.textContent="تم تنزيل "+percent+"%";
+   if(state.status==="failed")throw new Error(state.error||"فشل تنزيل ملف التحديث");
+   if(state.status==="complete"){complete=true;break;}
+  }
+  if(!complete)throw new Error("انتهت مهلة التنزيل. أعد المحاولة عند توفر اتصال مستقر.");
+  if(progressText)progressText.textContent="اكتمل التنزيل. جارٍ التحقق من سلامة ملف APK…";
+  const install=await bridge.installDownloaded({downloadId,sha256:release.sha256});
+  if(install.needsPermission){
+   if(message)message.textContent="أندرويد يحتاج إذن تثبيت التطبيقات لهذا التطبيق. فعّل الإذن من صفحة الإعدادات ثم ارجع واضغط متابعة التثبيت.";
+   button.disabled=false;button.textContent="متابعة التثبيت";
+   button.onclick=async()=>{
+    button.disabled=true;
+    try{
+     const again=await bridge.installDownloaded({downloadId,sha256:release.sha256});
+     if(again.needsPermission){button.disabled=false;toast("فعّل إذن تثبيت التطبيقات ثم أعد المحاولة.");}
+     else{if(progressText)progressText.textContent="تم فتح مثبت أندرويد. أكمل التثبيت للمحافظة على الحساب والبيانات.";button.textContent="تم فتح المثبّت";}
+    }catch(e){button.disabled=false;toast(e.message||"تعذر فتح مثبت التحديث");}
+   };
+   return;
+  }
+  if(progressText)progressText.textContent="تم فتح مثبت أندرويد. أكمل التثبيت للمحافظة على الحساب والبيانات.";
+  button.textContent="تم فتح المثبّت";button.disabled=true;
+ }catch(e){
+  if(message)message.textContent=e.message||"تعذر تنزيل التحديث";
+  button.disabled=false;button.textContent="إعادة المحاولة";
  }
 }
-window.addEventListener("load",()=>{checkHawzaAppUpdate();setInterval(checkHawzaAppUpdate,6*60*60*1000);},{once:true});
-
+async function checkHawzaAppUpdate(options={}){
+ try{
+  const native=!!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==="function"&&window.Capacitor.isNativePlatform());
+  if(!native){if(options.manual)toast("فحص تنزيل APK الداخلي متاح في نسخة Android. نسخة الويب تتحدث عند نشر الموقع.");return;}
+  const pair=await Promise.all([getInstalledHawzaVersion(),getLatestHawzaRelease()]);
+  const installed=pair[0],latest=pair[1];
+  if(latest.versionCode>installed.versionCode)openHawzaUpdateNotice(latest);
+  else if(options.manual)toast("تطبيقك محدّث. الإصدار الحالي "+installed.version);
+ }catch(e){if(options.manual)toast(e.message||"تعذر فحص التحديثات حالياً. سيعاد الفحص عند عودة الإنترنت.");}
+}
+async function renderAvailableUpdatesPage(){
+ const root=$("pageContent");
+ root.innerHTML='<div class="card c12 empty">جارٍ فحص آخر إصدار…</div>';
+ try{
+  const native=!!(window.Capacitor?.isNativePlatform?.());
+  const pair=await Promise.all([getLatestHawzaRelease(),getInstalledHawzaVersion()]);
+  const latest=pair[0],installed=pair[1],newer=native&&latest.versionCode>installed.versionCode;
+  root.innerHTML='<div class="grid"><div class="card c12"><h3>تحديثات حوزة الإمام جعفر الصادق</h3><div class="listrow"><div class="listicon">📱</div><div style="flex:1"><b>الإصدار المثبت</b><small>'+hEsc(installed.version)+'</small></div></div><div class="listrow"><div class="listicon">↻</div><div style="flex:1"><b>آخر إصدار منشور</b><small>v'+hEsc(latest.version)+'</small></div></div><span class="tag '+(newer?'gold':'')+'">'+(newer?'يتوفر تحديث جديد':'تطبيقك محدّث')+'</span><div class="muted" style="margin-top:14px;white-space:pre-wrap">'+hEsc(latest.notes||"لا توجد ملاحظات إضافية لهذا الإصدار.")+'</div><div class="actions" style="margin-top:16px"><button class="btn primary" onclick="checkHawzaAppUpdate({manual:true})">فحص التحديث الآن</button>'+(newer?'<button class="btn soft" onclick="openHawzaUpdateNotice(hawzaLatestReleaseCache)">تنزيل وتثبيت التحديث</button>':'')+'</div><p class="muted" style="margin-top:12px">يُعاد الفحص عند فتح التطبيق وعند عودة الاتصال. عند انقطاع الإنترنت يستمر التطبيق بالعمل بالنسخة المثبتة.</p></div></div>';
+  if(newer)openHawzaUpdateNotice(latest);
+ }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر فحص الإصدارات</h3><p class="muted">'+hEsc(e.message||"تحقق من اتصال الإنترنت وحاول مجدداً.")+'</p><button class="btn soft" onclick="renderAvailableUpdatesPage()">إعادة الفحص</button></div>';}
+}
+window.addEventListener("load",()=>{checkHawzaAppUpdate();setInterval(()=>checkHawzaAppUpdate(),6*60*60*1000);},{once:true});
+window.addEventListener("online",()=>checkHawzaAppUpdate());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkHawzaAppUpdate();});
 // Show/hide controls for password and access-code inputs, including dynamic admin forms.
 function visibilityEyeSvg(visible){
  return visible
