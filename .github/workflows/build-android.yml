@@ -16,6 +16,7 @@ on:
       - 'package.json'
       - 'capacitor.config.json'
       - 'scripts/**'
+      - 'native/android/**'
       - '.github/workflows/build-android.yml'
 jobs:
   build:
@@ -59,6 +60,16 @@ jobs:
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
       - name: Generate Android project
         run: npx cap add android
+      - name: Add verified in-app Android updater
+        shell: bash
+        run: |
+          set -euo pipefail
+          JAVA_DIR="android/app/src/main/java/com/kararboazar313/hawza/jafarsadiq"
+          mkdir -p "$JAVA_DIR"
+          cp native/android/MainActivity.java "$JAVA_DIR/MainActivity.java"
+          cp native/android/UpdateInstallerPlugin.java "$JAVA_DIR/UpdateInstallerPlugin.java"
+          MANIFEST="android/app/src/main/AndroidManifest.xml"
+          grep -q 'android.permission.REQUEST_INSTALL_PACKAGES' "$MANIFEST" || sed -i '/<application/i\    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />' "$MANIFEST"
       - name: Use Google-hosted Maven Central mirror
         shell: bash
         run: |
@@ -163,16 +174,21 @@ jobs:
           echo "$BADGING" | grep -F "package: name='com.kararboazar313.hawza.jafarsadiq'"
           echo "$BADGING" | grep -F "launchable-activity:"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose android/app/build/outputs/apk/debug/app-debug.apk
-      - name: Prepare release APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk Hawza-Jafar-Sadiq.apk
+      - name: Prepare release APK and integrity manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp android/app/build/outputs/apk/debug/app-debug.apk Hawza-Jafar-Sadiq.apk
+          SHA256="$(sha256sum Hawza-Jafar-Sadiq.apk | awk '{print $1}')"
+          printf '%s  %s\n' "$SHA256" "Hawza-Jafar-Sadiq.apk" > Hawza-Jafar-Sadiq.apk.sha256
+          printf 'إصدار حوزة الإمام جعفر الصادق (عليه السلام)\n\nSHA256_APK: %s\n' "$SHA256" > release-body.md
       - name: Publish Android release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: Hawza Android v1.0.${{ github.run_number }}
           make_latest: true
-          files: Hawza-Jafar-Sadiq.apk
-      - name: Upload APK
+          files: |\n            Hawza-Jafar-Sadiq.apk\n            Hawza-Jafar-Sadiq.apk.sha256\n          body_path: release-body.md\n      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: hawza-android-debug-apk
