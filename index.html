@@ -1172,11 +1172,14 @@ function showHawzaUpdateNotice(release) {
 }
 async function checkHawzaAppUpdate() {
  try {
-  const [installedResponse, latestResponse] = await Promise.all([
+  const [buildResponse, latestResponse] = await Promise.all([
    fetch("./app-build.json?check=" + Date.now(), {cache:"no-store"}),
    fetch(HAWZA_RELEASE_MANIFEST + "?check=" + Date.now(), {cache:"no-store"})
   ]);
-  if (!installedResponse.ok || !latestResponse.ok) return;
+  if (!latestResponse.ok) return;
+  let installedResponse = buildResponse;
+  if (!installedResponse.ok) installedResponse = await fetch("./version.json?check=" + Date.now(), {cache:"no-store"});
+  if (!installedResponse.ok) return;
   const installed = await installedResponse.json();
   const latest = await latestResponse.json();
   const installedCode = Number(installed.versionCode || 0);
