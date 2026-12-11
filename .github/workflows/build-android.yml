@@ -50,12 +50,12 @@ jobs:
             keytool -genkeypair -v \
               -keystore "$GITHUB_WORKSPACE/.android/debug.keystore" \
               -storepass android -keypass android \
-              -alias hawza-release-key \
+              -alias androiddebugkey \
               -keyalg RSA -keysize 3072 -validity 10000 \
-              -dname "CN=Hawza Imam Jafar al-Sadiq,O=Hawza,C=US"
+              -dname "CN=Android Debug,O=Android,C=US"
           fi
           cp "$GITHUB_WORKSPACE/.android/debug.keystore" "$HOME/.android/debug.keystore"
-          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias hawza-release-key
+          keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
       - name: Generate Android project
         run: npx cap add android
       - name: Use Google-hosted Maven Central mirror
