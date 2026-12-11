@@ -928,9 +928,13 @@ scheduleNonCriticalTasks();
 icons.classroom="◉"; labels.classroom="قاعة الدرس"; descriptions.classroom="الصف الدراسي والتفاعل أثناء المحاضرة";
 const originalNavItems=navItems;
 navItems=function(){
- if(role==="student")return["home","schedule","classroom","lessons","attendance","reports","summaries","exams","library","messages","profile"];
- if(role==="teacher")return["home","schedule","classroom","lessons","attendance","students","reports","summaries","exams","library","messages","profile"];
- return["home","manage","students","schedule","classroom","lessons","attendance","reports","summaries","exams","library","messages","profile"];
+ let items;
+ if(role==="owner")items=["owner","appIdentity","appDesign","appUpdates","appSettings","accountManagement","home","manage","students","schedule","classroom","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"];
+ else if(role==="admin")items=["home","manage","students","schedule","classroom","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"];
+ else if(role==="student")items=["home","schedule","classroom","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"];
+ else if(role==="teacher")items=["home","schedule","classroom","lessons","attendance","homework","students","reports","summaries","exams","library","messages","profile","updates"];
+ else items=["home","about","library","updates"];
+ return items.filter(k=>typeof canAccessHawzaPage!=="function"||canAccessHawzaPage(k));
 };
 const hawzaStore={get(k,d=[]){try{return JSON.parse(localStorage.getItem("hawza_"+k)||JSON.stringify(d))}catch(e){return d}},set(k,v){try{localStorage.setItem("hawza_"+k,JSON.stringify(v))}catch(e){} }};
 const seedLessons=[
