@@ -504,6 +504,90 @@ async function editProfile(id){
   toast("تم تحديث بيانات المنتسب");renderManagementPage("students");
  }catch(e){toast(e.message||"تعذر تعديل الحساب")}
 }
+
+const ownerPermissionLabels={home:"الرئيسية",schedule:"الجدول الدراسي",lessons:"الدروس والمحاضرات",attendance:"الحضور والغياب",homework:"الواجبات",reports:"التقارير",summaries:"الخلاصات",exams:"الامتحانات",students:"الطلاب والأساتذة",library:"المكتبة",messages:"الإشعارات",profile:"الملف الشخصي",manage:"إدارة الحوزة",stages:"المراحل والأقسام",program:"البرنامج الدراسي",updates:"التحديثات"};
+const ownerRolePages={
+ student:["home","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"],
+ teacher:["home","schedule","lessons","attendance","homework","students","reports","summaries","exams","library","messages","profile","updates"],
+ admin:["home","manage","students","stages","program","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"]
+};
+async function editOwnerManagedProfile(id){
+ try{
+  const [accounts,classes]=await Promise.all([
+   window.hawzaClient.rpc("owner_list_profiles_full"),
+   window.hawzaClient.from("hawza_classes").select("id,stage,name,is_active").eq("is_active",true).order("stage")
+  ]);
+  if(accounts.error)throw accounts.error;
+  if(classes.error)throw classes.error;
+  const p=(accounts.data||[]).find(x=>x.id===id);
+  if(!p)throw new Error("الحساب غير موجود أو لا تملك صلاحية تعديله.");
+  if(p.role==="owner")throw new Error("حساب المالك الأساسي محمي من التعديل.");
+  window.__ownerAvatarDraft=null;
+  const allowed=ownerRolePages[p.role]||ownerRolePages.student;
+  const stored=p.app_permissions||{};
+  const checked=key=>Object.prototype.hasOwnProperty.call(stored,key)?stored[key]===true:allowed.includes(key);
+  const permissions=Object.keys(ownerPermissionLabels).map(key=>'<label class="permission-option"><input type="checkbox" data-owner-permission="'+key+'" '+(checked(key)?"checked":"")+'><span>'+ownerPermissionLabels[key]+'</span></label>').join("");
+  const classOptions=(classes.data||[]).map(x=>'<option value="'+x.id+'" '+(p.class_id===x.id?"selected":"")+' >المرحلة '+x.stage+' · '+hEsc(x.name)+'</option>').join("");
+  const avatar=p.avatar_url?'<img src="'+hEsc(p.avatar_url)+'" alt="صورة الحساب">':'<span>👤</span>';
+  const overlay=document.createElement("div");
+  overlay.id="hawzaProfileEditModal";
+  overlay.className="hawza-modal-overlay";
+  overlay.dir="rtl";
+  overlay.innerHTML='<section class="hawza-modal-panel"><div class="pagehead"><div><h2 style="margin:0">تعديل حساب المنتسب</h2><p class="muted">المعرّف الثابت: '+hEsc(p.id)+'</p></div><button class="btn outline" type="button" onclick="closeOwnerProfileEditor()">إغلاق</button></div><div class="profile-edit-head"><div class="profile-avatar" id="ownerEditAvatarPreview">'+avatar+'</div><div><b>'+hEsc(p.display_name)+'</b><div class="muted">الصورة الشخصية</div><label class="btn soft" for="ownerEditAvatarInput">اختيار صورة</label><input id="ownerEditAvatarInput" class="hidden" type="file" accept="image/*" onchange="loadOwnerEditAvatar(this)"><button class="btn outline" type="button" onclick="clearOwnerEditAvatar()">إزالة الصورة</button></div></div><div class="grid"><div class="field c6"><label>الاسم الكامل</label><input id="ownerEditName" maxlength="100" value="'+hEsc(p.display_name)+'"></div><div class="field c6"><label>اسم المستخدم</label><input id="ownerEditUsername" maxlength="30" dir="ltr" value="'+hEsc(p.username||"")+'"></div><div class="field c6"><label>رقم الهاتف</label><input id="ownerEditPhone" dir="ltr" value="'+hEsc(p.phone||"")+'"></div><div class="field c6"><label>نوع الحساب</label><select id="ownerEditRole"><option value="student" '+(p.role==="student"?"selected":"")+' >طالب</option><option value="teacher" '+(p.role==="teacher"?"selected":"")+' >أستاذ</option><option value="admin" '+(p.role==="admin"?"selected":"")+' >إدارة</option></select></div><div class="field c12" id="ownerEditClassField"><label>المرحلة / المجموعة الدراسية للطالب</label><select id="ownerEditClass"><option value="">اختر المجموعة</option>'+classOptions+'</select></div></div><div class="section-label">الموارد والصفحات المسموح بها</div><p class="muted">إزالة علامة الاختيار تمنع الحساب من رؤية الصفحة في قائمته. صلاحيات المالك محمية.</p><div class="owner-permissions-grid">'+permissions+'</div><div class="actions" style="margin-top:18px"><button class="btn primary" data-profile-id="'+hEsc(p.id)+'" onclick="saveOwnerManagedProfile(this.dataset.profileId)">حفظ كل التعديلات</button><button class="btn outline" onclick="closeOwnerProfileEditor()">إلغاء</button></div></section>';
+  document.body.appendChild(overlay);
+ }catch(e){toast(e.message||"تعذر فتح محرر الحساب");}
+}
+async function loadOwnerEditAvatar(input){
+ const file=input?.files?.[0];
+ if(!file)return;
+ try{
+  window.__ownerAvatarDraft=await compressHawzaProfileImage(file);
+  const box=$("ownerEditAvatarPreview");
+  if(box)box.innerHTML='<img src="'+window.__ownerAvatarDraft+'" alt="معاينة صورة الحساب">';
+ }catch(e){toast(e.message||"تعذر تجهيز الصورة");input.value="";}
+}
+function clearOwnerEditAvatar(){
+ window.__ownerAvatarDraft="";
+ const box=$("ownerEditAvatarPreview");
+ if(box)box.innerHTML="<span>👤</span>";
+ const input=$("ownerEditAvatarInput");
+ if(input)input.value="";
+}
+function closeOwnerProfileEditor(){
+ const modal=$("hawzaProfileEditModal");
+ if(modal)modal.remove();
+ window.__ownerAvatarDraft=null;
+}
+async function saveOwnerManagedProfile(id){
+ const name=$("ownerEditName")?.value.trim();
+ const username=$("ownerEditUsername")?.value.trim().toLowerCase();
+ const phone=$("ownerEditPhone")?.value.trim()||"";
+ const targetRole=$("ownerEditRole")?.value;
+ const classId=$("ownerEditClass")?.value||null;
+ if(!name||name.length<2){toast("اكتب الاسم الكامل بصورة صحيحة");return;}
+ if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username||"")){toast("اسم المستخدم يجب أن يكون من 3 إلى 30 رمزاً");return;}
+ if(targetRole==="student"&&!classId){toast("اختر مجموعة الطالب الدراسية");return;}
+ const permissions={};
+ document.querySelectorAll("[data-owner-permission]").forEach(el=>{permissions[el.dataset.ownerPermission]=el.checked;});
+ try{
+  const r=await window.hawzaClient.rpc("owner_update_profile_full",{
+   p_profile_id:id,
+   p_display_name:name,
+   p_phone:phone,
+   p_username:username,
+   p_avatar_url:window.__ownerAvatarDraft,
+   p_role:targetRole,
+   p_permissions:permissions,
+   p_class_id:targetRole==="student"?classId:null
+  });
+  if(r.error)throw r.error;
+  if(r.data!==true)throw new Error("لم تُحفظ التعديلات. تحقق من الصلاحيات واسم المستخدم والمرحلة.");
+  closeOwnerProfileEditor();
+  toast("تم تحديث الملف الشخصي والدور والصلاحيات");
+  renderManagementPage("students");
+ }catch(e){toast(e.message||"تعذر حفظ تعديلات الحساب");}
+}
+
 async function getHawzaBearerToken(){
  const auth=window.hawzaClient?.auth;if(!auth)return null;
  try{
@@ -1114,6 +1198,9 @@ async function renderLibraryPage(){
 
 const renderBase=render;
 render=function(k){
+ if(typeof canAccessHawzaPage==="function"&&!canAccessHawzaPage(k)){toast("هذه الصفحة غير متاحة لصلاحيات حسابك.");if(k!=="home")showPage("home");return;}
+ if(k==="updates"){renderAvailableUpdatesPage();return;}
+ if(k==="accountManagement"){if(role!=="owner"){toast("هذه الصفحة مخصصة لمالك التطبيق فقط");showPage("home");return;}renderManagementPage("students");return;}
  if(k==="home"){renderDashboard();return;}
  if(["manage","students","stages","program"].includes(k)&&["admin","owner"].includes(role)){renderManagementPage(k);return;}
  if(k==="students"&&role==="teacher"){renderTeacherStudentsPage();return;}
