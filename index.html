@@ -284,7 +284,7 @@ function defaultPagesForRole(r){
  return ["home","about","library","updates"];
 }
 function canAccessHawzaPage(page){
- if(page==="classroom")return ["student","teacher","admin","owner"].includes(role);
+ if(page==="classroom"){const p=currentProfile?.app_permissions||{};return ["student","teacher","admin","owner"].includes(role)&&(!Object.prototype.hasOwnProperty.call(p,"lessons")||p.lessons===true);}
  const ownerPages=["owner","appIdentity","appDesign","appUpdates","appSettings","accountManagement"];
  if(ownerPages.includes(page))return role==="owner";
  const base=defaultPagesForRole(role);
