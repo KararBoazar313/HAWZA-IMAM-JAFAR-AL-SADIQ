@@ -93,7 +93,7 @@ jobs:
           EOF
       - name: Set Android version code
         working-directory: android
-        run: sed -i "s/versionCode 1/versionCode $GITHUB_RUN_NUMBER/" app/build.gradle
+        run: sed -i -E "s/versionCode [0-9]+/versionCode $GITHUB_RUN_NUMBER/; s/versionName ['\"][^'\"]+['\"]/versionName \"1.0.$GITHUB_RUN_NUMBER\"/" app/build.gradle
       - name: Build debug APK with dependency retry
         working-directory: android
         shell: bash
@@ -115,6 +115,23 @@ jobs:
           BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/aapt" dump badging android/app/build/outputs/apk/debug/app-debug.apk | head -n 8
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verify APK uses the persistent signing certificate
+        shell: bash
+        run: |
+          set -euo pipefail
+          BUILD_TOOLS_VERSION="$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -n 1)"
+          TOOLS="$ANDROID_HOME/build-tools/$BUILD_TOOLS_VERSION"
+          EXPECTED_CERT="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey | sed -n 's/^[[:space:]]*SHA256: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          ACTUAL_CERT="$("$TOOLS/apksigner" verify --print-certs android/app/build/outputs/apk/debug/app-debug.apk | sed -n 's/.*certificate SHA-256 digest: //p' | head -n 1 | tr -d ':' | tr '[:upper:]' '[:lower:]')"
+          test -n "$EXPECTED_CERT"
+          test -n "$ACTUAL_CERT"
+          if [ "$EXPECTED_CERT" != "$ACTUAL_CERT" ]; then
+            echo "APK signing certificate does not match the persistent key." >&2
+            echo "Expected: $EXPECTED_CERT" >&2
+            echo "Actual:   $ACTUAL_CERT" >&2
+            exit 1
+          fi
+          echo "APK certificate matches the persistent update-signing key."
       - name: Validate APK package and launch activity
         shell: bash
         run: |
