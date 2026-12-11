@@ -904,25 +904,7 @@ if(lang==="fa"){
 }
 
 
-async function checkForAppUpdate(){
-  try{
-    const base="https://kararboazar313.github.io/HAWZA-IMAM-JAFAR-AL-SADIQ/";
-    const opts={cache:"no-store",headers:{"Cache-Control":"no-cache"}};
-    const [localRes,latestRes]=await Promise.all([
-      fetch("./version.json?local="+Date.now(),opts).catch(()=>null),
-      fetch(base+"version.json?latest="+Date.now(),opts)
-    ]);
-    if(!latestRes.ok)return;
-    const local=localRes&&localRes.ok?await localRes.json():{versionCode:0,version:"قديم"};
-    const latest=await latestRes.json();
-    if(Number(latest.versionCode)>Number(local.versionCode)){
-      $("updateText").textContent="الإصدار "+latest.version+" متاح الآن. بياناتك تبقى محفوظة عند تثبيت التحديث فوق النسخة الحالية.";
-      $("updateLink").href=latest.androidDownloadUrl||"https://github.com/KararBoazar313/HAWZA-IMAM-JAFAR-AL-SADIQ/releases/latest/download/Hawza-Jafar-Sadiq.apk";
-      $("updateBanner").classList.remove("hidden");
-      $("updateBanner").style.display="flex";
-    }
-  }catch(e){/* Offline or first launch: keep the app usable. */}
-}
+async function checkForAppUpdate(){return checkHawzaAppUpdate();}
 // Keep network checks away from the first screen render.
 function loadThmanyahFont(){
  const id="thmanyah-font-css";
@@ -934,11 +916,8 @@ function loadThmanyahFont(){
 }
 function scheduleNonCriticalTasks(){
  const run=()=>{
-  if("requestIdleCallback" in window){
-   requestIdleCallback(()=>{loadThmanyahFont();setTimeout(checkForAppUpdate,2500);},{timeout:5000});
-  }else{
-   setTimeout(()=>{loadThmanyahFont();setTimeout(checkForAppUpdate,2500);},1800);
-  }
+  if("requestIdleCallback" in window)requestIdleCallback(()=>loadThmanyahFont(),{timeout:5000});
+  else setTimeout(()=>loadThmanyahFont(),1800);
  };
  if(document.readyState==="complete")run();
  else window.addEventListener("load",run,{once:true});
