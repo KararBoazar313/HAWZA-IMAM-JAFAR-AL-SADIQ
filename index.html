@@ -349,7 +349,11 @@ if(k==="exams"){h='<div class="grid"><div class="card c8"><h3>الامتحانا
 if(k==="students"){h='<div class="grid"><div class="card c12"><h3>إدارة الطلاب والأساتذة</h3><p class="muted">قائمة الحسابات والمرحلة والصف والأستاذ والصلاحيات. تظهر البيانات الفعلية للإدارة والأستاذ بحسب صلاحيات الحساب.</p><div class="tablewrap"><table><thead><tr><th>الاسم</th><th>النوع</th><th>المرحلة</th><th>الصف</th><th>الحالة</th></tr></thead><tbody><tr><td>مستخدم تجريبي</td><td>طالب</td><td>—</td><td>—</td><td><span class="tag gold">بيانات نموذجية</span></td></tr><tr><td>أستاذ تجريبي</td><td>أستاذ</td><td>—</td><td>—</td><td><span class="tag gold">بيانات نموذجية</span></td></tr></tbody></table></div></div></div>'}
 if(k==="library"){h='<div class="grid"><div class="card c4">'+row("📘","كتب الفقه","مصادر المقررات الدراسية","كتب")+'</div><div class="card c4">'+row("📗","أصول الفقه","مراجع ومتون معتمدة","مراجع")+'</div><div class="card c4">'+row("📙","العقائد والكلام","مصادر الدروس والبحوث","كتب")+'</div><div class="card c12"><h3>البحث في المكتبة</h3><div class="field"><input placeholder="ابحث عن كتاب أو مؤلف أو موضوع..."></div><p class="muted">تُضاف الكتب والروابط والنسخ المصرح بها من الإدارة.</p></div></div>'}
 if(k==="messages"){h='<div class="card c12"><h3>الإشعارات والتنبيهات</h3>'+row("🗓️","تحديث الجدول","ستظهر تغييرات مواعيد الدروس هنا","جديد")+row("📚","نشر محاضرة","سيتم إشعار طلاب الصف عند نشر تسجيل جديد","—")+row("📝","ملاحظات الأستاذ","تصل ملاحظات مراجعة التقارير إلى الطالب","—")+'</div>'}
-if(k==="profile"){const p=currentProfile||{};h='<div class="grid"><div class="card c12"><h3>الملف الشخصي</h3><p class="muted">عدّل بياناتك الشخصية؛ تُحفظ التغييرات في سجل الحوزة المركزي وتظهر للإدارة. لا يمكنك تغيير الدور أو المرحلة أو المجموعة أو الدرجات.</p><div class="admin-form"><div class="grid"><div class="field c6"><label>الاسم الظاهر</label><input id="myProfileName" maxlength="100" value="'+hEsc(p.display_name||displayName)+'"></div><div class="field c6"><label>اسم المستخدم</label><input id="myProfileUsername" maxlength="30" dir="ltr" value="'+hEsc(p.username||"")+'" placeholder="karar313"></div></div><div class="grid"><div class="field c6"><label>رقم الهاتف</label><input id="myProfilePhone" dir="ltr" value="'+hEsc(p.phone||"")+'" placeholder="اختياري"></div><div class="field c6"><label>الدور والصلاحية</label><input value="'+hEsc(({owner:"مالك التطبيق",admin:"إدارة",teacher:"أستاذ",student:"طالب"}[role]||role))+'" disabled></div></div><button class="btn primary" onclick="saveMyProfile()">حفظ التغييرات</button><div class="muted" style="font-size:11px;margin-top:10px">اسم المستخدم فريد، من 3 إلى 30 حرفاً إنجليزياً أو رقماً، ويمكن استخدام . _ -</div></div></div>'+(role==="owner"?'<div class="card c12"><h3>تغيير رمز دخول المالك</h3><p class="muted">بعد تسجيل الدخول، يمكنك تعيين رمز جديد. يُحفظ الرمز مشفّراً في قاعدة البيانات ولا يُعرض داخل ملفات التطبيق.</p><div class="admin-form"><div class="field"><label>الرمز الجديد (8–12 حرفاً أو رقماً إنجليزياً)</label><input id="ownerNewLoginCode" type="password" minlength="8" maxlength="12" autocomplete="new-password" dir="ltr" placeholder="اكتب الرمز الجديد"></div><div class="field"><label>تأكيد الرمز الجديد</label><input id="ownerConfirmLoginCode" type="password" minlength="8" maxlength="12" autocomplete="new-password" dir="ltr" placeholder="أعد كتابة الرمز"></div><button class="btn primary" onclick="changeOwnLoginCode()">حفظ رمز الدخول الجديد</button></div></div>':"")+'<div class="card c12"><h3>بيانات الحوزة</h3><p class="muted">بيانات المرحلة والمجموعة والتكليفات والصلاحيات تبقى تحت إدارة الحوزة ولا يمكن تعديلها من الملف الشخصي.</p></div></div>'}
+if(k==="profile"){
+ const p=currentProfile||{};
+ const avatarMarkup=p.avatar_url?'<img src="'+hEsc(p.avatar_url)+'" alt="الصورة الشخصية">':'<span>👤</span>';
+ h='<div class="grid"><div class="card c12"><h3>الملف الشخصي</h3><p class="muted">بيانات حسابك وصورتك ومعرّفك. التغييرات تُحفظ في سجل الحوزة المركزي.</p><div class="profile-edit-head"><div class="profile-avatar" id="myProfileAvatarPreview">'+avatarMarkup+'</div><div><b>'+hEsc(p.display_name||displayName)+'</b><small class="muted" style="display:block;margin:5px 0">المعرّف: '+hEsc(p.id||"—")+'</small><label class="btn soft" for="myProfileAvatarInput">تغيير الصورة</label><input id="myProfileAvatarInput" class="hidden" type="file" accept="image/*" onchange="readMyProfileAvatar(this)"><button class="btn outline" type="button" onclick="clearMyProfileAvatar()">إزالة الصورة</button></div></div><div class="admin-form"><div class="grid"><div class="field c6"><label>الاسم الكامل / الظاهر</label><input id="myProfileName" maxlength="100" value="'+hEsc(p.display_name||displayName)+'"></div><div class="field c6"><label>اسم المستخدم</label><input id="myProfileUsername" maxlength="30" dir="ltr" value="'+hEsc(p.username||"")+'" placeholder="karar313"></div></div><div class="grid"><div class="field c6"><label>رقم الهاتف</label><input id="myProfilePhone" dir="ltr" value="'+hEsc(p.phone||"")+'" placeholder="اختياري"></div><div class="field c6"><label>نوع الحساب والصلاحية</label><input value="'+hEsc(({owner:"مالك التطبيق",admin:"إدارة",teacher:"أستاذ",student:"طالب"}[role]||role))+'" disabled></div></div><button class="btn primary" onclick="saveMyProfile()">حفظ بيانات الملف الشخصي</button><div class="muted" style="font-size:11px;margin-top:10px">اسم المستخدم فريد، من 3 إلى 30 حرفاً إنجليزياً أو رقماً، ويمكن استخدام . _ -</div></div></div><div class="card c12"><h3>تغيير رمز الدخول</h3><p class="muted">اختر رمزاً جديداً من 8 إلى 12 حرفاً أو رقماً إنجليزياً. لا يمكن عرض الرمز القديم لأنه محفوظ كبصمة مشفّرة.</p>'+(role==="owner"?"":'<div class="field"><label>رمز الدخول الحالي</label><input id="myCurrentLoginCode" type="password" maxlength="12" autocomplete="current-password" dir="ltr"></div>')+'<div class="grid"><div class="field c6"><label>الرمز الجديد</label><input id="myNewLoginCode" type="password" minlength="8" maxlength="12" autocomplete="new-password" dir="ltr"></div><div class="field c6"><label>تأكيد الرمز الجديد</label><input id="myConfirmLoginCode" type="password" minlength="8" maxlength="12" autocomplete="new-password" dir="ltr"></div></div><div class="actions"><button class="btn primary" onclick="changeOwnLoginCode()">حفظ رمز الدخول الجديد</button><button class="btn outline" onclick="showLoginCodeHelp()">نسيت الرمز؟</button></div><p class="muted" style="margin-top:12px">عند نسيان الرمز، يستطيع مالك التطبيق إعادة تعيينه من إدارة الحسابات دون كشف الرمز السابق.</p></div><div class="card c12"><h3>بيانات الحوزة والصلاحيات</h3><p class="muted">معرّف الحساب ثابت، وتبقى المرحلة والتكليفات والصلاحيات الإدارية محفوظة تحت إشراف المالك.</p></div></div>';
+}
 if(k==="manage"){h='<div class="grid">'+cardStat("الطلاب","—","🎓","جميع المراحل")+cardStat("الأساتذة","—","📚","الحسابات المعتمدة")+cardStat("الدروس","—","▣","المجدولة والمنشورة")+cardStat("التقارير","—","▤","بانتظار المراجعة")+'<div class="card c7"><h3>الإشراف الأكاديمي</h3>'+row("♙","إدارة الحسابات","إنشاء رموز الطلاب والأساتذة وتحديد الصلاحيات","")+row("▦","المراحل والصفوف","تنظيم المراحل والشعب والمواد","")+row("✓","الحضور","متابعة سجلات الحضور والغياب","")+'</div><div class="card c5"><h3>إعدادات المنظومة</h3>'+row("🔔","الإشعارات","إرسال التنبيهات للصفوف","")+row("📚","المقررات","إدارة الكتب والمواد الدراسية","")+row("⚙","الصلاحيات","إدارة وصول كل دور","")+'</div></div>'}
 if(k==="library"&&role==="guest"){h='<div class="grid"><div class="card c12"><h3>المكتبة العامة</h3><p class="muted">يعرض هذا القسم المصادر العامة فقط. للوصول إلى الكتب والمواد الخاصة يلزم تسجيل الدخول بحساب الحوزة.</p></div></div>'}
 if(k==="about"){h='<div class="hero"><h2>حوزة الإمام جعفر الصادق (عليه السلام)</h2><p>منظومة تعليمية لتنظيم الدراسة الحوزوية، وتسهيل متابعة الدروس والتواصل بين الطالب والأستاذ والإدارة.</p></div><div class="card c12"><h3>عن التطبيق</h3><p class="muted">إعداد التطبيق: الشيخ كرار بوعذار</p><p class="muted">تُضاف أسماء المؤسسين والمساعدين وأصحاب الفضل بعد اعتمادها من إدارة الحوزة.</p></div>'}
@@ -393,49 +397,79 @@ async function renderManagementPage(page){
   root.innerHTML='<div class="grid">'+(page==="manage"?accountPanel+accountCreatePanel+classesPanel+programPanel+enrollmentPanel:page==="students"?accountPanel+accountCreatePanel+enrollmentPanel:page==="stages"?classesPanel+enrollmentPanel:programPanel)+'</div>';
  }catch(e){root.innerHTML='<div class="card c12"><h3>تعذر تحميل بيانات الإدارة</h3><p class="muted">'+hEsc(e.message||"خطأ في الاتصال")+'</p></div>'}
 }
+window.__myAvatarDraft=null;
+function compressHawzaProfileImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!file.type||!file.type.startsWith("image/")){reject(new Error("اختر ملف صورة صالحاً"));return;}
+  const reader=new FileReader();
+  reader.onerror=()=>reject(new Error("تعذر قراءة الصورة"));
+  reader.onload=()=>{
+   const img=new Image();
+   img.onerror=()=>reject(new Error("صيغة الصورة غير مدعومة"));
+   img.onload=()=>{
+    const maxSide=420,scale=Math.min(1,maxSide/Math.max(img.width,img.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));
+    const ctx=canvas.getContext("2d");ctx.fillStyle="#ffffff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    let data=canvas.toDataURL("image/jpeg",0.72);
+    if(data.length>480000)data=canvas.toDataURL("image/jpeg",0.52);
+    if(data.length>500000){reject(new Error("الصورة كبيرة جداً، اختر صورة أصغر"));return;}
+    resolve(data);
+   };
+   img.src=String(reader.result);
+  };
+  reader.readAsDataURL(file);
+ });
+}
+async function readMyProfileAvatar(input){
+ const file=input?.files?.[0];if(!file)return;
+ try{window.__myAvatarDraft=await compressHawzaProfileImage(file);const box=$("myProfileAvatarPreview");if(box)box.innerHTML='<img src="'+window.__myAvatarDraft+'" alt="معاينة الصورة الشخصية">';toast("تم تجهيز الصورة، اضغط حفظ بيانات الملف الشخصي لتثبيتها.");}
+ catch(e){toast(e.message||"تعذر تجهيز الصورة");input.value="";}
+}
+function clearMyProfileAvatar(){
+ window.__myAvatarDraft="";const box=$("myProfileAvatarPreview");
+ if(box)box.innerHTML="<span>👤</span>";
+ const input=$("myProfileAvatarInput");if(input)input.value="";
+}
 async function saveMyProfile(){
  if(!cloudReady||!currentProfile||!window.hawzaClient){toast("سجّل الدخول بحسابك الفعلي أولاً");return;}
  const display_name=$("myProfileName")?.value.trim(),phone=$("myProfilePhone")?.value.trim()||"",username=$("myProfileUsername")?.value.trim().toLowerCase();
  if(!display_name||display_name.length<2){toast("اكتب اسماً صحيحاً");return;}
  if(!/^[a-z0-9][a-z0-9._-]{2,29}$/.test(username||"")){toast("اسم المستخدم يجب أن يكون 3 إلى 30 رمزاً إنجليزياً أو رقماً أو . _ -");return;}
  try{
-  const r=await window.hawzaClient.rpc("update_my_profile",{p_display_name:display_name,p_phone:phone,p_username:username});
-  if(r.error)throw r.error;
+  const r=await window.hawzaClient.rpc("update_my_profile_v2",{p_display_name:display_name,p_phone:phone,p_username:username,p_avatar_url:window.__myAvatarDraft});
+  if(r.error)throw r.error;if(r.data!==true)throw new Error("لم تُحفظ البيانات. تحقق من الاسم واسم المستخدم أو اتصل بالمالك.");
   const pr=await window.hawzaClient.rpc("get_my_profile");if(pr.error)throw pr.error;
-  currentProfile=pr.data||currentProfile;displayName=currentProfile.display_name||display_name;
-  toast("تم حفظ بياناتك ومزامنتها مع قاعدة بيانات الحوزة");render("profile");
+  currentProfile=pr.data||currentProfile;displayName=currentProfile.display_name||display_name;window.__myAvatarDraft=null;
+  toast("تم حفظ بياناتك وصورتك ومزامنتها مع قاعدة بيانات الحوزة");render("profile");
  }catch(e){toast(e.message||"تعذر حفظ بيانات الملف الشخصي")}
 }
 async function changeOwnLoginCode(){
- if(role!=="owner"||!cloudReady||!currentProfile||!window.hawzaClient){toast("هذه الميزة متاحة للمالك بعد تسجيل الدخول الفعلي");return;}
- const code=$("ownerNewLoginCode")?.value.trim().toLowerCase(),confirmCode=$("ownerConfirmLoginCode")?.value.trim().toLowerCase();
- if(!/^[a-z0-9]{8,12}$/.test(code||"")){toast("الرمز يجب أن يتكون من 8 إلى 12 حرفاً أو رقماً إنجليزياً");return;}
- if(code!==confirmCode){toast("الرمزان غير متطابقين");return;}
- try{const r=await window.hawzaClient.rpc("admin_set_login_code",{p_profile_id:currentProfile.id,p_login_code:code});if(r.error)throw r.error;$("ownerNewLoginCode").value="";$("ownerConfirmLoginCode").value="";toast("تم تغيير رمز دخول المالك بنجاح");}
- catch(e){toast(e.message||"تعذر تغيير رمز الدخول");}
-}
-async function setProfileLoginCode(id){
- if(role!=="owner"||!cloudReady)return;
- const code=prompt("اكتب رمز الدخول الجديد (8–12 حرفاً أو رقماً إنجليزياً):");if(code===null)return;
- const cleanCode=code.trim().toLowerCase();
- if(!/^[a-z0-9]{8,12}$/.test(cleanCode)){toast("رمز الدخول يجب أن يكون 8–12 حرفاً أو رقماً");return;}
+ if(!cloudReady||!currentProfile||!window.hawzaClient){toast("سجّل الدخول بحسابك الفعلي أولاً");return;}
+ const code=$("myNewLoginCode")?.value.trim().toLowerCase(),confirmCode=$("myConfirmLoginCode")?.value.trim().toLowerCase();
+ const oldCode=$("myCurrentLoginCode")?.value.trim().toLowerCase()||"";
+ if(!/^[a-z0-9]{8,12}$/.test(code||"")){toast("الرمز الجديد يجب أن يتكون من 8 إلى 12 حرفاً أو رقماً إنجليزياً");return;}
+ if(code!==confirmCode){toast("الرمزان الجديدان غير متطابقين");return;}
  try{
-  const q=await window.hawzaClient.rpc("admin_list_profiles");if(q.error)throw q.error;
-  const profile=(q.data||[]).find(x=>x.id===id);
-  if(!profile?.auth_user_id)throw new Error("تعذر العثور على هوية الدخول المرتبطة بهذا المنتسب.");
-  const authAdmin=window.hawzaClient.auth?.admin;
-  if(typeof authAdmin?.setUserPassword!=="function")throw new Error("خدمة تغيير كلمة المرور غير متاحة في جلسة المالك.");
-  const passwordResult=await authAdmin.setUserPassword({userId:profile.auth_user_id,newPassword:cleanCode});
-  if(passwordResult?.error)throw passwordResult.error;
-  const r=await window.hawzaClient.rpc("admin_set_login_code",{p_profile_id:id,p_login_code:cleanCode});
-  if(r.error)throw r.error;
-  toast("تم تحديث كلمة المرور ورمز الدخول معاً.");
-  renderManagementPage("students");
- }catch(e){toast(e?.message||"تعذر تحديث رمز الدخول")}
+  if(role==="owner"){
+   const r=await window.hawzaClient.rpc("admin_set_login_code",{p_profile_id:currentProfile.id,p_login_code:code});
+   if(r.error)throw r.error;if(r.data!==true)throw new Error("تعذر تحديث رمز المالك.");
+  }else{
+   if(!/^[a-z0-9]{8,12}$/.test(oldCode)){toast("أدخل رمز الدخول الحالي أولاً");return;}
+   const change=await window.hawzaClient.auth.changePassword({currentPassword:oldCode,newPassword:code,revokeOtherSessions:false});
+   if(change?.error)throw change.error;
+   const sync=await window.hawzaClient.rpc("update_my_login_code",{p_login_code:code});
+   if(sync.error||sync.data!==true){
+    try{await window.hawzaClient.auth.changePassword({currentPassword:code,newPassword:oldCode,revokeOtherSessions:false});}catch(_){}
+    throw sync.error||new Error("تعذر مزامنة الرمز مع سجل الحوزة؛ تمت محاولة إعادة الرمز السابق.");
+   }
+  }
+  ["myCurrentLoginCode","myNewLoginCode","myConfirmLoginCode"].forEach(id=>{const el=$(id);if(el)el.value="";});
+  toast("تم تغيير رمز الدخول بنجاح.");
+ }catch(e){toast(e?.message||"تعذر تغيير رمز الدخول. تحقق من الرمز الحالي.");}
 }
-async function setProfileActive(id,active){
- if(!["admin","owner"].includes(role)||!cloudReady||id===currentProfile.id)return;
- try{const r=await window.hawzaClient.rpc("admin_set_profile_active",{p_profile_id:id,p_active:active});if(r.error)throw r.error;toast(active?"تم تفعيل الحساب":"تم إيقاف الحساب");renderManagementPage("students")}catch(e){toast(e.message||"تعذر تحديث الحساب")}
+function showLoginCodeHelp(){
+ toast("لا يمكن استرجاع الرمز القديم كنص؛ اطلب من مالك التطبيق إعادة تعيين رمز جديد من إدارة الحسابات.");
 }
 async function editProfile(id){
  if(!["admin","owner"].includes(role)||!cloudReady)return;
