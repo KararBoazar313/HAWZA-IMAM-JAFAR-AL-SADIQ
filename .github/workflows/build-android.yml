@@ -188,7 +188,11 @@ jobs:
           tag_name: v1.0.${{ github.run_number }}
           name: Hawza Android v1.0.${{ github.run_number }}
           make_latest: true
-          files: |\n            Hawza-Jafar-Sadiq.apk\n            Hawza-Jafar-Sadiq.apk.sha256\n          body_path: release-body.md\n      - name: Upload APK
+          files: |
+            Hawza-Jafar-Sadiq.apk
+            Hawza-Jafar-Sadiq.apk.sha256
+          body_path: release-body.md
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: hawza-android-debug-apk
