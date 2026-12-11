@@ -129,8 +129,8 @@ html{background:var(--bg)}body{font-family:"Thmanyah Sans",Tahoma,sans-serif;bac
 <nav id="mobileNav" class="mobilebar hidden"></nav></div>
 <script>
 const icons={home:"⌂",stages:"▦",program:"◷",schedule:"▦",lessons:"▣",attendance:"✓",homework:"✎",reports:"▤",summaries:"✎",exams:"◇",students:"♙",library:"▥",messages:"✉",profile:"◎",manage:"⚙",about:"✦",owner:"♛",appIdentity:"◈",appDesign:"▧",appUpdates:"↻",appSettings:"⚙"};
-const labels={home:"الرئيسية",stages:"المراحل والأقسام",program:"البرنامج الدراسي",schedule:"الجدول الدراسي",lessons:"المحاضرات والدروس",attendance:"الحضور والغياب",homework:"الواجبات والتسليمات",reports:"التقارير",summaries:"الخلاصات العلمية",exams:"الامتحانات والدرجات",students:"الطلاب والأساتذة",library:"المكتبة والمراجع",messages:"الإشعارات",profile:"الملف الشخصي",manage:"إدارة الحوزة",about:"عن الحوزة",owner:"مالك التطبيق",appIdentity:"اسم وهوية التطبيق",appDesign:"تصميم وأيقونة التطبيق",appUpdates:"تحديثات التطبيق",appSettings:"إعدادات التطبيق"};
-const descriptions={home:"نظرة عامة على نشاطك الدراسي",stages:"إدارة المراحل والصفوف والمجموعات",program:"توزيع الكتب والمواد والأساتذة والأوقات",schedule:"مواعيد الدروس والمواد المقررة",lessons:"الدروس المسجلة والمباشرة",attendance:"متابعة سجل الحضور والتحقق",homework:"الواجبات المقررة وتسليمات الطلاب",reports:"متابعة التقارير العلمية",summaries:"خلاصاتك وملاحظاتك الدراسية",exams:"الاختبارات والنتائج",students:"إدارة الصفوف والمنتسبين",library:"المصادر والكتب المعتمدة",messages:"آخر التنبيهات والتحديثات",profile:"بيانات الحساب والصلاحيات",manage:"لوحة الإشراف والإدارة العليا",about:"معلومات المنظومة والحوزة",owner:"لوحة مستقلة لإدارة التطبيق نفسه",appIdentity:"اسم التطبيق وبياناته التعريفية",appDesign:"الهوية البصرية والأيقونة والألوان",appUpdates:"إصدارات التطبيق وبناء التحديثات",appSettings:"اللغات والأذونات والإعدادات العامة"};
+const labels={home:"الرئيسية",stages:"المراحل والأقسام",program:"البرنامج الدراسي",schedule:"الجدول الدراسي",lessons:"المحاضرات والدروس",attendance:"الحضور والغياب",homework:"الواجبات والتسليمات",reports:"التقارير",summaries:"الخلاصات العلمية",exams:"الامتحانات والدرجات",students:"الطلاب والأساتذة",library:"المكتبة والمراجع",messages:"الإشعارات",profile:"الملف الشخصي",manage:"إدارة الحوزة",about:"عن الحوزة",owner:"مالك التطبيق",appIdentity:"اسم وهوية التطبيق",appDesign:"تصميم وأيقونة التطبيق",appUpdates:"إدارة التحديثات",appSettings:"إعدادات التطبيق",updates:"التحديثات",accountManagement:"إدارة الحسابات والملفات الشخصية"};
+const descriptions={home:"نظرة عامة على نشاطك الدراسي",stages:"إدارة المراحل والصفوف والمجموعات",program:"توزيع الكتب والمواد والأساتذة والأوقات",schedule:"مواعيد الدروس والمواد المقررة",lessons:"الدروس المسجلة والمباشرة",attendance:"متابعة سجل الحضور والتحقق",homework:"الواجبات المقررة وتسليمات الطلاب",reports:"متابعة التقارير العلمية",summaries:"خلاصاتك وملاحظاتك الدراسية",exams:"الاختبارات والنتائج",students:"إدارة الصفوف والمنتسبين",library:"المصادر والكتب المعتمدة",messages:"آخر التنبيهات والتحديثات",profile:"بيانات الحساب والصلاحيات",manage:"لوحة الإشراف والإدارة العليا",about:"معلومات المنظومة والحوزة",owner:"لوحة مستقلة لإدارة التطبيق نفسه",appIdentity:"اسم التطبيق وبياناته التعريفية",appDesign:"الهوية البصرية والأيقونة والألوان",appUpdates:"إدارة إصدارات Android والتنزيل داخل التطبيق",appSettings:"اللغات والأذونات والإعدادات العامة",updates:"آخر إصدار متاح وسجل تغييرات التطبيق",accountManagement:"تعديل بيانات الحسابات والصور والأدوار والمرحلة وصلاحيات الصفحات"};
 let role="student",selectedLoginRole="student",current="home",activeLessonId=null,lang=(function(){try{return localStorage.getItem("hawza_language")==="fa"?"fa":"ar"}catch(e){return "ar"}})(),displayName="زائر تجريبي",demoCode="";
 const $=id=>document.getElementById(id);
 const demoCredentials={student:"STUDENT-001",teacher:"TEACHER-001",admin:"ADMIN-313"};
@@ -267,8 +267,31 @@ async function neonLogout(){
  }
 }
 
-function navItems(){if(role==="guest")return["home","about","library"];if(role==="student")return["home","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile"];if(role==="teacher")return["home","schedule","lessons","attendance","homework","students","reports","summaries","exams","library","messages","profile"];if(role==="owner")return["owner","appIdentity","appDesign","appUpdates","appSettings","home","manage","students","stages","program","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile"];return["home","manage","students","stages","program","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile"]}
-function buildNav(){const html=navItems().map(k=>'<button class="navitem" data-page="'+k+'" onclick="showPage(\''+k+'\')"><span class="ni">'+icons[k]+'</span>'+labels[k]+'</button>').join("");$("sideNav").innerHTML=html;$("mobileNav").innerHTML=navItems().slice(0,5).map(k=>'<button data-page="'+k+'" onclick="showPage(\''+k+'\')"><span>'+icons[k]+'</span>'+labels[k]+'</button>').join("")}
+function defaultPagesForRole(r){
+ if(r==="student")return ["home","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"];
+ if(r==="teacher")return ["home","schedule","lessons","attendance","homework","students","reports","summaries","exams","library","messages","profile","updates"];
+ if(r==="admin")return ["home","manage","students","stages","program","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"];
+ if(r==="owner")return ["owner","appIdentity","appDesign","appUpdates","appSettings","accountManagement","home","manage","students","stages","program","schedule","lessons","attendance","homework","reports","summaries","exams","library","messages","profile","updates"];
+ return ["home","about","library","updates"];
+}
+function canAccessHawzaPage(page){
+ const ownerPages=["owner","appIdentity","appDesign","appUpdates","appSettings","accountManagement"];
+ if(ownerPages.includes(page))return role==="owner";
+ const base=defaultPagesForRole(role);
+ if(!base.includes(page))return false;
+ const perms=currentProfile?.app_permissions||{};
+ if(Object.prototype.hasOwnProperty.call(perms,page))return perms[page]===true;
+ return true;
+}
+function navItems(){return defaultPagesForRole(role).filter(canAccessHawzaPage)}
+
+function buildNav(){
+ const html=navItems().map(k=>'<button class="navitem" data-page="'+k+'" onclick="showPage(this.dataset.page)"><span class="ni">'+icons[k]+'</span>'+labels[k]+'</button>').join("");
+ $("sideNav").innerHTML=html;
+ let mobileKeys=role==="owner"?["owner","accountManagement","appUpdates","updates","profile"]:role==="admin"?["home","manage","students","updates","profile"]:role==="teacher"?["home","lessons","attendance","updates","profile"]:role==="guest"?["home","library","updates","about"]:["home","schedule","lessons","updates","profile"];
+ mobileKeys=mobileKeys.filter(k=>navItems().includes(k));
+ $("mobileNav").innerHTML=mobileKeys.map(k=>'<button data-page="'+k+'" onclick="showPage(this.dataset.page)"><span>'+icons[k]+'</span>'+labels[k]+'</button>').join("");
+}
 function showPage(k){if(k!=="classroom"&&window.__lessonCodePoll){clearInterval(window.__lessonCodePoll);window.__lessonCodePoll=null;}current=k;$("pageTitle").textContent=labels[k]||k;$("pageSub").textContent=descriptions[k]||"";$("todayDate").textContent=new Intl.DateTimeFormat("ar-IQ",{weekday:"long",day:"numeric",month:"long"}).format(new Date());document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===k));render(k);window.scrollTo({top:0,behavior:"smooth"})}
 function cardStat(title,num,ico,sub){return '<div class="card c3"><div class="stat"><div><small>'+title+'</small><strong>'+num+'</strong><small>'+sub+'</small></div><div class="stat-icon">'+ico+'</div></div></div>'}
 function row(ico,title,sub,tag){return '<div class="listrow"><div class="listicon">'+ico+'</div><div style="flex:1;min-width:0"><b>'+title+'</b><small>'+sub+'</small></div>'+(tag?'<span class="tag">'+tag+'</span>':"")+'</div>'}
@@ -365,7 +388,7 @@ async function renderManagementPage(page){
  const api=window.hawzaClient;
  try{
   const results=await Promise.all([
-   api.rpc("admin_list_profiles"),
+   api.rpc(role==="owner"?"owner_list_profiles_full":"admin_list_profiles"),
    api.from("hawza_classes").select("id,stage,name,is_active").order("stage"),
    api.from("teacher_assignments").select("id,class_id,teacher_id,subject"),
    api.from("schedules").select("id,class_id,teacher_id,title,subject,starts_at,ends_at,room_label,is_active").order("starts_at",{ascending:true}),
