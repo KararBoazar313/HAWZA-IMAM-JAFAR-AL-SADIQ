@@ -1133,6 +1133,61 @@ async function requestMedia(kind){
   toast(kind==="video"?"تم منح إذن الكاميرا لهذه التجربة":"تم منح إذن المايك لهذه التجربة");
  }catch(e){toast("لم يتم منح الإذن أو أن الجهاز لا يدعم هذه الميزة حالياً");}
 }
+
+/* Automatic in-app update checker: compares the installed build with the public release manifest. */
+const HAWZA_RELEASE_MANIFEST = "https://kararboazar313.github.io/HAWZA-IMAM-JAFAR-AL-SADIQ/version.json";
+let hawzaUpdateNoticeShown = false;
+function showHawzaUpdateNotice(release) {
+ if (hawzaUpdateNoticeShown || document.getElementById("hawzaUpdateNotice")) return;
+ hawzaUpdateNoticeShown = true;
+ const overlay = document.createElement("div");
+ overlay.id = "hawzaUpdateNotice";
+ overlay.dir = "rtl";
+ overlay.style.cssText = "position:fixed;inset:0;z-index:99999;background:#061e25b8;display:grid;place-items:center;padding:18px";
+ const panel = document.createElement("section");
+ panel.style.cssText = "width:min(440px,100%);background:#fff;border-radius:22px;padding:24px;box-shadow:0 24px 80px #001a2055;color:#163941;font-family:Tahoma,sans-serif;text-align:right";
+ const title = document.createElement("h2");
+ title.textContent = "يتوفر تحديث جديد للحوزة";
+ title.style.cssText = "font-size:20px;margin:0 0 10px;color:#082f3a";
+ const detail = document.createElement("p");
+ detail.textContent = "الإصدار الجديد " + (release.version || "") + (release.releaseNotes ? " — " + release.releaseNotes : "") + ". حدّث التطبيق للحصول على آخر التحسينات.";
+ detail.style.cssText = "font-size:13px;line-height:2;color:#607b80;margin:0 0 18px";
+ const actions = document.createElement("div");
+ actions.style.cssText = "display:flex;gap:10px;flex-wrap:wrap";
+ const download = document.createElement("a");
+ download.href = release.androidDownloadUrl;
+ download.target = "_blank";
+ download.rel = "noopener";
+ download.textContent = "تحميل التحديث";
+ download.style.cssText = "display:inline-block;background:linear-gradient(110deg,#082f3a,#12627a);color:white;text-decoration:none;padding:12px 18px;border-radius:13px;font-size:13px;font-weight:bold";
+ const later = document.createElement("button");
+ later.type = "button";
+ later.textContent = "لاحقاً";
+ later.style.cssText = "background:#edf4f3;color:#31565d;padding:12px 18px;border-radius:13px;font-size:13px";
+ later.addEventListener("click",()=>overlay.remove());
+ actions.append(download,later);
+ panel.append(title,detail,actions);
+ overlay.append(panel);
+ document.body.append(overlay);
+}
+async function checkHawzaAppUpdate() {
+ try {
+  const [installedResponse, latestResponse] = await Promise.all([
+   fetch("./app-build.json?check=" + Date.now(), {cache:"no-store"}),
+   fetch(HAWZA_RELEASE_MANIFEST + "?check=" + Date.now(), {cache:"no-store"})
+  ]);
+  if (!installedResponse.ok || !latestResponse.ok) return;
+  const installed = await installedResponse.json();
+  const latest = await latestResponse.json();
+  const installedCode = Number(installed.versionCode || 0);
+  const latestCode = Number(latest.versionCode || 0);
+  if (latestCode > installedCode && latest.androidDownloadUrl) showHawzaUpdateNotice(latest);
+ } catch (error) {
+  console.debug("Hawza update check unavailable:", error);
+ }
+}
+window.addEventListener("load",()=>{checkHawzaAppUpdate();setInterval(checkHawzaAppUpdate,6*60*60*1000);},{once:true});
+
 // Show/hide controls for password and access-code inputs, including dynamic admin forms.
 function visibilityEyeSvg(visible){
  return visible
