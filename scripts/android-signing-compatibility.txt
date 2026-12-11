@@ -1,0 +1,1 @@
+Android APK compatibility policy: minimum Android 6 (API 23), no maximum SDK cap. APK signing explicitly enables v1, v2, and v3 schemes for broad platform compatibility. Keep the existing application ID and persistent signing key stable across builds.
