@@ -41,12 +41,13 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ${{ github.workspace }}/.android/debug.keystore
-          key: hawza-android-signing-v2
+          key: hawza-android-signing-v3
       - name: Create or restore stable Android signing key
         shell: bash
         run: |
           mkdir -p "$GITHUB_WORKSPACE/.android" "$HOME/.android"
-          if [ ! -s "$GITHUB_WORKSPACE/.android/debug.keystore" ]; then
+          if ! keytool -list -keystore "$GITHUB_WORKSPACE/.android/debug.keystore" -storepass android -alias androiddebugkey >/dev/null 2>&1; then
+            rm -f "$GITHUB_WORKSPACE/.android/debug.keystore"
             keytool -genkeypair -v \
               -keystore "$GITHUB_WORKSPACE/.android/debug.keystore" \
               -storepass android -keypass android \
