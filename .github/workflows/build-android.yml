@@ -61,6 +61,29 @@ jobs:
           keytool -list -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey
       - name: Generate Android project
         run: npx cap add android
+      - name: Add Firebase Android configuration (optional until Firebase is connected)
+        shell: bash
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            echo "Firebase Android config is not set; native push registration will remain unavailable in this build."
+            exit 0
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+          node <<'NODE'
+          const fs = require('fs');
+          const config = JSON.parse(fs.readFileSync('android/app/google-services.json', 'utf8'));
+          const expected = 'com.kararboazar313.hawza.jafarsadiq';
+          const matches = (config.client || []).some(item =>
+            (item.client_info?.android_client_info?.package_name || '') === expected
+          );
+          if (!matches) {
+            throw new Error('google-services.json package name does not match ' + expected);
+          }
+          console.log('Firebase Android configuration verified for the Hawza package ID.');
+          NODE
       - name: Add verified in-app Android updater
         shell: bash
         run: |
