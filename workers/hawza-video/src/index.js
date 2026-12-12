@@ -79,10 +79,15 @@ async function verifyUser(request, config) {
   const authorization = request.headers.get("authorization") || "";
   const match = authorization.match(/^Bearer\s+([^\s]+)$/i);
   if (!match) throw new Response("Authentication required.", { status: 401 });
-  const result = await jwtVerify(match[1], remoteJwks(config.jwksUrl), {
-    issuer: config.issuer,
-    algorithms: ["RS256", "ES256", "EdDSA"]
-  });
+  let result;
+  try {
+    result = await jwtVerify(match[1], remoteJwks(config.jwksUrl), {
+      issuer: config.issuer,
+      algorithms: ["RS256", "ES256", "EdDSA"]
+    });
+  } catch {
+    throw new Response("Invalid or expired user session.", { status: 401 });
+  }
   const payload = result.payload;
   if (typeof payload.sub !== "string" || !payload.sub || !payload.exp || payload.exp <= Math.floor(Date.now() / 1000)) {
     throw new Response("Invalid user session.", { status: 401 });
@@ -124,7 +129,7 @@ async function authorizeLesson(sql, authUserId, lessonId, roomName, purpose, con
   if (!profile || !profile.is_active) throw new Response("Active Hawza account required.", { status: 403 });
 
   const [lesson] = await sql.query(
-    "SELECT l.id, l.class_id, l.teacher_id, l.status, l.meeting_url, c.is_active AS class_active " +
+    "SELECT l.id, l.class_id, l.teacher_id, l.subject, l.status, l.meeting_url, c.is_active AS class_active " +
     "FROM public.lessons AS l " +
     "JOIN public.hawza_classes AS c ON c.id = l.class_id " +
     "WHERE l.id = $1 LIMIT 1",
@@ -145,8 +150,9 @@ async function authorizeLesson(sql, authUserId, lessonId, roomName, purpose, con
     } else {
       const assigned = await sql.query(
         "SELECT 1 FROM public.teacher_assignments " +
-        "WHERE teacher_id = $1 AND class_id = $2 LIMIT 1",
-        [profile.id, lesson.class_id]
+        "WHERE teacher_id = $1 AND class_id = $2 " +
+        "AND lower(btrim(subject)) = lower(btrim($3)) LIMIT 1",
+        [profile.id, lesson.class_id, lesson.subject || ""]
       );
       isTeacher = assigned.length > 0;
     }
