@@ -12,14 +12,9 @@
     button.innerHTML='🔔 <span id="hawzaNotificationBadge" class="hawza-notification-badge hidden">0</span>';
     button.addEventListener("click",()=>{const p=$("hawzaNotificationPanel");p.classList.toggle("hidden");if(!p.classList.contains("hidden"))refresh(false);});actions.insertBefore(button,actions.firstChild);
     const panel=document.createElement("aside");panel.id="hawzaNotificationPanel";panel.className="hawza-notification-panel hidden";
-    panel.innerHTML='<div class="hawza-notification-head"><b>آخر الإشعارات</b><button type="button" id="hawzaNotificationClose" class="btn soft">إغلاق</button></div><div id="hawzaNotificationList" class="hawza-notification-list"><p class="muted">سجّل الدخول لعرض الإشعارات.</p></div><div class="hawza-notification-actions"><button type="button" class="btn soft" id="hawzaEnableSystemNotifications">تفعيل تنبيهات الجهاز</button><button type="button" class="btn primary" id="hawzaAllNotifications">عرض الرسائل والتنبيهات</button></div>';
+    panel.innerHTML='<div class="hawza-notification-head"><b>آخر الإشعارات</b><button type="button" id="hawzaNotificationClose" class="btn soft">إغلاق</button></div><div id="hawzaNotificationList" class="hawza-notification-list"><p class="muted">سجّل الدخول لعرض الإشعارات.</p></div><div class="hawza-notification-actions"><button type="button" class="btn primary" id="hawzaAllNotifications">عرض الرسائل والتنبيهات</button></div>';
     document.body.appendChild(panel);
     $("hawzaNotificationClose").addEventListener("click",()=>panel.classList.add("hidden"));
-    $("hawzaEnableSystemNotifications").addEventListener("click",async()=>{
-      if(!("Notification" in window))return window.toast?.("هذا المتصفح لا يدعم تنبيهات الجهاز.");
-      try{const p=await Notification.requestPermission();window.toast?.(p==="granted"?"تم تفعيل تنبيهات الجهاز عندما يكون التطبيق مفتوحاً.":"لم يتم السماح بتنبيهات الجهاز.");}
-      catch{window.toast?.("تعذر طلب الإذن.");}
-    });
     $("hawzaAllNotifications").addEventListener("click",()=>{panel.classList.add("hidden");window.showPage?.("messages");});
   }
   function showAlert(item){
@@ -39,7 +34,7 @@
       const r=await window.hawzaClient.from("notifications").select("id,title,body,created_at,read_at,target_type,target_id").eq("recipient_id",p.id).order("created_at",{ascending:false}).limit(20);
       if(r.error)throw r.error;const rows=r.data||[],fresh=rows.filter(x=>!seen.has(x.id));
       if(initial||first){seen=new Set(rows.map(x=>x.id));first=false;}
-      else fresh.slice(0,3).reverse().forEach(x=>{showAlert(x);if("Notification" in window&&Notification.permission==="granted"&&document.visibilityState!=="visible")try{new Notification(x.title||"تنبيه الحوزة",{body:x.body||"لديك إشعار جديد.",tag:x.id});}catch{};seen.add(x.id);});
+      else fresh.slice(0,3).reverse().forEach(x=>{showAlert(x);seen.add(x.id);});
       const badge=$("hawzaNotificationBadge"),unread=rows.filter(x=>!x.read_at).length;
       if(badge){badge.textContent=unread>99?"99+":String(unread);badge.classList.toggle("hidden",!unread);}
       const b=$("hawzaNotificationsButton");if(b)b.style.display="inline-flex";
