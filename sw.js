@@ -1,5 +1,5 @@
-const CACHE="hawza-pwa-v4";
-const CORE=["./","./index.html","./manifest.json","./version.json","./app-build.json","./hawza-live-classroom.js","./hawza-audio-recorder.js","./hawza-notifications.js","./hawza-push.js"];
+const CACHE="hawza-pwa-v5";
+const CORE=["./","./index.html","./manifest.json","./version.json","./app-build.json","./hawza-live-classroom.js","./hawza-audio-recorder.js","./hawza-notifications.js","./hawza-push.js","./hawza-video-config.js","./hawza-video-client.js"];
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(CORE)).then(()=>self.skipWaiting())));
 self.addEventListener("activate",event=>event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key!==CACHE).map(key=>caches.delete(key)))).then(()=>self.clients.claim())));
 self.addEventListener("fetch",event=>{
