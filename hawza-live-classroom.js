@@ -31,18 +31,34 @@
       return /^[A-Za-z0-9_-]{8,100}$/.test(room) ? room : "";
     } catch { return ""; }
   };
+  const getExternalMeetingUrl = lesson => {
+    if (!lesson?.meetingUrl) return "";
+    try {
+      const url = new URL(lesson.meetingUrl);
+      if (url.protocol !== "https:" || url.username || url.password) return "";
+      if (domain && url.hostname.toLowerCase() === domain) return "";
+      return url.href;
+    } catch { return ""; }
+  };
 
   function videoCard(html, lesson) {
-    const isManager = manager(lesson), hasLink = Boolean(getRoomName(lesson));
-    const join = hasLink
+    const isManager = manager(lesson);
+    const hasPrivateRoom = Boolean(getRoomName(lesson));
+    const externalUrl = getExternalMeetingUrl(lesson);
+    const join = hasPrivateRoom
       ? '<button class="btn primary" type="button" onclick="hawzaJoinConference()">🎥 دخول القاعة المرئية</button>'
-      : isManager && serviceReady()
-        ? '<button class="btn primary" type="button" onclick="hawzaStartConference()">🎥 بدء اتصال الفيديو للمجموعة</button>'
-        : '<span class="tag gold">' + (isManager ? "خدمة الاتصال الآمن غير مهيّأة بعد" : "بانتظار بدء الأستاذ للقاعة") + '</span>';
-    const end = isManager && hasLink
+      : externalUrl
+        ? '<span class="tag">رابط الاجتماع الخارجي موجود بتفاصيل الدرس</span>'
+        : isManager && serviceReady()
+          ? '<button class="btn primary" type="button" onclick="hawzaStartConference()">🎥 بدء اتصال الفيديو للمجموعة</button>'
+          : '<span class="tag gold">' + (isManager ? "خدمة الاتصال الآمن غير مهيّأة بعد" : "بانتظار بدء الأستاذ للقاعة") + '</span>';
+    const end = isManager && hasPrivateRoom
       ? '<button class="btn soft" type="button" onclick="hawzaEndConference()">إنهاء المحاضرة</button>'
       : "";
-    const card = '<div class="card c12 hawza-video-card"><div class="row-between"><div><h3>القاعة المرئية والصوتية</h3><p class="muted">تبدأ الكاميرا والمايك مغلقين. القاعة الخاصة تحتاج خادماً موثوقاً يصدر رمز دخول مؤقتاً مرتبطاً باسم الغرفة وهوية المنتسب.</p></div><span class="tag">' + (hasLink ? (lesson.kind === "مباشر" ? "مباشر الآن" : "القاعة جاهزة") : "لم تبدأ") + '</span></div><div class="actions" style="margin-top:12px">' + join + end + '</div><p class="muted" style="font-size:10px;margin-top:10px">لا تشارك رابط القاعة خارج المجموعة الدراسية.</p></div>';
+    const status = hasPrivateRoom
+      ? (lesson.kind === "مباشر" ? "مباشر الآن" : "القاعة جاهزة")
+      : externalUrl ? "اجتماع خارجي" : "لم تبدأ";
+    const card = '<div class="card c12 hawza-video-card"><div class="row-between"><div><h3>القاعة المرئية والصوتية</h3><p class="muted">تبدأ الكاميرا والمايك مغلقين. القاعة الخاصة تحتاج خادماً موثوقاً يصدر رمز دخول مؤقتاً مرتبطاً باسم الغرفة وهوية المنتسب.</p></div><span class="tag">' + status + '</span></div><div class="actions" style="margin-top:12px">' + join + end + '</div><p class="muted" style="font-size:10px;margin-top:10px">لا تشارك رابط القاعة خارج المجموعة الدراسية.</p></div>';
     const anchor = '<div class="card c12" id="lessonAttendancePanel">';
     return html.includes(anchor) ? html.replace(anchor, card + anchor) : html + card;
   }
@@ -52,7 +68,15 @@
     window.classroomHTML = function() {
       let html = original.apply(this, arguments), lesson = lessonNow();
       if (!lesson) return html;
-      html = html.replace(/<a class="btn primary" href="[^"]+" target="_blank" rel="noopener">فتح رابط القاعة<\/a>/, '<button class="btn primary" type="button" onclick="hawzaJoinConference()">🎥 دخول القاعة المرئية</button>');
+      const meetingAnchor = /<a class="btn primary" href="[^"]+" target="_blank" rel="noopener">فتح رابط القاعة<\\/a>/;
+      if (getRoomName(lesson)) {
+        html = html.replace(meetingAnchor, "");
+      } else {
+        const externalUrl = getExternalMeetingUrl(lesson);
+        html = html.replace(meetingAnchor, externalUrl
+          ? '<a class="btn primary" href="' + esc(externalUrl) + '" target="_blank" rel="noopener noreferrer">فتح رابط الاجتماع الخارجي</a>'
+          : '<span class="tag gold">لم يحدد رابط اجتماع آمن بعد</span>');
+      }
       html = html.replace(/<button onclick="requestMedia\('audio'\)">اختبار إذن المايك<\/button>/, "");
       html = html.replace(/<button onclick="requestMedia\('video'\)">اختبار إذن الكاميرا<\/button>/, "");
       return videoCard(html, lesson);
