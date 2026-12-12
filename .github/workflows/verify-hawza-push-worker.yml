@@ -1,0 +1,28 @@
+name: Verify Hawza push worker
+on:
+  push:
+    branches:
+      - feature/complete-live-resources
+    paths:
+      - 'workers/hawza-push/**'
+      - '.github/workflows/verify-hawza-push-worker.yml'
+  workflow_dispatch:
+jobs:
+  verify-worker:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/hawza-push
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/hawza-push/package.json
+      - name: Install worker dependencies
+        run: npm install --no-audit --no-fund
+      - name: Bundle Cloudflare Worker
+        run: npm run build
+      - name: Check generated Worker syntax
+        run: node --check dist/index.js
