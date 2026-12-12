@@ -11,6 +11,9 @@ on:
     paths:
       - 'index.html'
       - 'hawza-push.js'
+      - 'hawza-live-classroom.js'
+      - 'hawza-audio-recorder.js'
+      - 'hawza-notifications.js'
       - 'manifest.json'
       - 'sw.js'
       - 'icon.svg'
