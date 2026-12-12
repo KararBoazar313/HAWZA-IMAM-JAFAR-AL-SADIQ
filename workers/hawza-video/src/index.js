@@ -223,7 +223,7 @@ async function handleToken(request, env, config) {
   const roomName = payload && payload.roomName;
   const purpose = payload && payload.purpose;
   if (!isUuid(lessonId) || typeof roomName !== "string" ||
-      roomName.length < 50 || roomName.length > 80) {
+      roomName.length < 70 || roomName.length > 100) {
     return json({ error: "Lesson or room identifier is invalid." }, 400);
   }
 
