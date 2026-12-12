@@ -1,0 +1,36 @@
+name: Verify Hawza app web assets
+on:
+  push:
+    branches:
+      - feature/complete-live-resources
+    paths:
+      - 'index.html'
+      - 'hawza-*.js'
+      - 'sw.js'
+      - 'scripts/copy-web.mjs'
+      - '.github/workflows/verify-hawza-web-assets.yml'
+  workflow_dispatch:
+jobs:
+  verify-web-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          set -euo pipefail
+          node --check hawza-live-classroom.js
+          node --check hawza-audio-recorder.js
+          node --check hawza-notifications.js
+          node --check hawza-push.js
+      - name: Copy Capacitor web assets
+        run: node scripts/copy-web.mjs
+      - name: Confirm every feature module reached the Capacitor web directory
+        run: |
+          set -euo pipefail
+          for file in index.html manifest.json sw.js hawza-live-classroom.js hawza-audio-recorder.js hawza-notifications.js hawza-push.js; do
+            test -s "www/$file"
+          done
+          echo "All Capacitor web assets are present."
