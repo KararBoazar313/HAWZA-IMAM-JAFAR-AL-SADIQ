@@ -81,8 +81,11 @@
     });
     await PushNotifications.addListener("pushNotificationActionPerformed", action => {
       const data = action?.notification?.data || {};
-      const route = data.target_type === "lesson" ? "classroom" : "messages";
-      window.showPage?.(route);
+      const isLesson = data.target_type === "lesson";
+      if (isLesson && data.target_id && typeof activeLessonId !== "undefined") {
+        activeLessonId = data.target_id;
+      }
+      window.showPage?.(isLesson ? "classroom" : "messages");
     });
   }
 
@@ -106,7 +109,7 @@
           name: "تنبيهات الحوزة",
           description: "إشعارات الدروس والرسائل والحضور",
           importance: 5,
-          visibility: 1,
+          visibility: 0,
           sound: "default"
         });
       } catch (error) {
