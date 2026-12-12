@@ -68,7 +68,7 @@
     window.classroomHTML = function() {
       let html = original.apply(this, arguments), lesson = lessonNow();
       if (!lesson) return html;
-      const meetingAnchor = /<a class="btn primary" href="[^"]+" target="_blank" rel="noopener">فتح رابط القاعة<\\/a>/;
+      const meetingAnchor = /<a class="btn primary" href="[^"]+" target="_blank" rel="noopener">فتح رابط القاعة<\/a>/;
       if (getRoomName(lesson)) {
         html = html.replace(meetingAnchor, "");
       } else {
