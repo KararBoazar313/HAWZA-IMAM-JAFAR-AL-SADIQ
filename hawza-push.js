@@ -39,7 +39,7 @@
   }
 
   function mountButton() {
-    const actions = $("hawzaNotificationActions");
+    const actions = document.querySelector(".hawza-notification-actions");
     if (!actions || $("hawzaEnablePushButton")) return;
     const button = document.createElement("button");
     button.id = "hawzaEnablePushButton";
