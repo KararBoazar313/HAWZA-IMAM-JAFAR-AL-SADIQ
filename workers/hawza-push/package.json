@@ -1,0 +1,14 @@
+{
+  "name": "hawza-push-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/index.js --bundle --platform=browser --target=es2022 --format=esm --outfile=dist/index.js"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "1.2.2"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  }
+}
