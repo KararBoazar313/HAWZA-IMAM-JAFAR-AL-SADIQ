@@ -101,7 +101,7 @@ async function sendToFirebase(account, deviceToken, job) {
   const details = Array.isArray(error.details) ? error.details : [];
   return {
     ok: false,
-    unregistered: response.status === 404 || details.some(item => item && item.errorCode === "UNREGISTERED"),
+    unregistered: details.some(item => item && item.errorCode === "UNREGISTERED"),
     message: String(error.message || "FCM send failed.").slice(0, 500)
   };
 }
@@ -154,8 +154,8 @@ async function processJob(sql, account, job) {
     "SELECT delivery.id AS delivery_id, delivery.attempts, device.id AS device_id, device.token " +
     "FROM public.push_deliveries AS delivery " +
     "JOIN public.device_tokens AS device ON device.id=delivery.device_token_id " +
-    "WHERE delivery.outbox_id=$1 AND delivery.status IN ('pending','failed') " +
-    "AND delivery.next_attempt_at<=now() AND delivery.attempts<$2",
+    "WHERE delivery.outbox_id=$1 AND ((delivery.status IN ('pending','failed') AND delivery.next_attempt_at<=now()) " +
+    "OR (delivery.status='processing' AND delivery.updated_at<now()-interval '5 minutes')) AND delivery.attempts<$2",
     [job.id, MAX_ATTEMPTS]
   );
 
