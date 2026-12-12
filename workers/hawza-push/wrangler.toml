@@ -1,0 +1,9 @@
+name = "hawza-push-worker"
+main = "dist/index.js"
+compatibility_date = "2026-12-12"
+
+[triggers]
+crons = ["* * * * *"]
+
+[observability]
+enabled = true
