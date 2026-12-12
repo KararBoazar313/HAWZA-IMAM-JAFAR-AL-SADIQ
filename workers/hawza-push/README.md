@@ -18,7 +18,7 @@ The Worker needs only to read active profiles and registered tokens, disable inv
 
 ## Build
 
-Run npm install and npm run build. This produces dist/index.js, a single bundled ES module ready for Cloudflare Workers upload.
+Run npm install and npm run build. This produces dist/index.js, a single bundled ES module ready for Cloudflare Workers upload. The included wrangler.toml points Wrangler at that bundle and configures a one-minute Cron Trigger. Once the secrets are set, deploy from this directory with npx wrangler deploy.
 
 ## Scheduling
 
