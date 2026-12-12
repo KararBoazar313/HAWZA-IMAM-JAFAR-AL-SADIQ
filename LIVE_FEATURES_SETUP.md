@@ -7,7 +7,7 @@ All work described here is staged on the development branch `feature/complete-li
 - `hawza-live-classroom.js`: private Jitsi room flow. It checks the configured host, generates a unique room name, and passes that exact room name to the server-side token issuer before setting the lesson live. The server and domain are not yet provisioned.
 - `hawza-audio-recorder.js`: microphone recording and attaching a lesson audio file, subject to the existing 4 MB lesson attachment limit. This records lesson audio; it is not itself a live call.
 - `hawza-notifications.js`: in-app notification bell, unread counter, toast and refresh while the app is open.
-- `hawza-push.js`: Capacitor native push registration, user permission request, FCM token registration with Neon, foreground handling, tap navigation and token removal during logout.
+- `hawza-push.js`: Capacitor native push registration, user permission request, FCM token registration with Neon, foreground handling, tap navigation and token removal during logout. The enable button mounts inside the existing notification panel.
 - `workers/hawza-push/`: Cloudflare Worker source that reads the private delivery outbox, calls Firebase FCM HTTP v1, records success per device, retries temporary errors, and disables tokens FCM reports as unregistered.
 - `scripts/copy-web.mjs`: copies the feature JavaScript files into Capacitor's `www` folder, so the Android package actually includes them.
 - Android workflow: includes CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS and POST_NOTIFICATIONS permissions; it also accepts the optional Firebase Android config Actions secret.
