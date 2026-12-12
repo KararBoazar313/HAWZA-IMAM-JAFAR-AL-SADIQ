@@ -109,9 +109,9 @@
     });
   }
 
-  async function issueRoomToken(lesson, roomName) {
+  async function issueRoomToken(lesson, roomName, purpose = "join") {
     if (!serviceReady()) throw new Error("خدمة الاجتماعات الآمنة غير مهيّأة بعد.");
-    const jwt = await window.HAWZA_GET_MEETING_TOKEN(lesson.id, roomName);
+    const jwt = await window.HAWZA_GET_MEETING_TOKEN(lesson.id, roomName, purpose);
     if (typeof jwt !== "string" || jwt.length < 20) {
       throw new Error("تعذر إصدار رمز دخول مرتبط بالغرفة؛ لم يتم فتح الاتصال.");
     }
@@ -157,11 +157,11 @@
       const bytes = new Uint8Array(18);
       window.crypto.getRandomValues(bytes);
       const suffix = Array.from(bytes, b => b.toString(16).padStart(2, "0")).join("");
-      const roomName = "HawzaJafarSadiq-" + String(lesson.id).replace(/-/g, "") + "-" + suffix;
+      const roomName = "hawzajafarsadiq-" + String(lesson.id).replace(/-/g, "").toLowerCase() + "-" + suffix;
       const meetingUrl = "https://" + domain + "/" + roomName;
 
       // The room name is included in the server token request so its JWT room claim matches Jitsi.
-      const jwt = await issueRoomToken(lesson, roomName);
+      const jwt = await issueRoomToken(lesson, roomName, "start");
       const r = await window.hawzaClient.from("lessons")
         .update({ status: "live", meeting_url: meetingUrl })
         .eq("id", lesson.id)
