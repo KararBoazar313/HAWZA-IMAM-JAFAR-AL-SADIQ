@@ -47,12 +47,12 @@
     const script=document.createElement("script");script.src="https://"+domain+"/external_api.js";script.async=true;script.dataset.hawzaJitsi="1";
     script.onload=resolve;script.onerror=()=>reject(new Error("تعذر الاتصال بخدمة الاجتماعات."));document.head.appendChild(script);
   });}
-  async function enterConference(lesson){
+  async function enterConference(lesson,issuedToken){
     if(!lesson?.meetingUrl)throw new Error("الأستاذ لم يحدد رابط القاعة بعد.");
     const url=new URL(lesson.meetingUrl);if(url.protocol!=="https:")throw new Error("رابط القاعة يجب أن يكون آمناً (HTTPS).");
     if(!domain||url.hostname!==domain){window.open(url.href,"_blank","noopener,noreferrer");return;}
     if(!serviceReady())throw new Error("خدمة الاجتماعات الآمنة غير مهيّأة بعد.");
-    const jwt=await window.HAWZA_GET_MEETING_TOKEN(lesson.id);
+    const jwt=issuedToken||await window.HAWZA_GET_MEETING_TOKEN(lesson.id);
     if(typeof jwt!=="string"||jwt.length<20)throw new Error("تعذر الحصول على رمز دخول آمن للقاعة.");
     closeConference();await loadApi();
     overlay=document.createElement("div");overlay.id="hawzaMeetingOverlay";
@@ -70,8 +70,10 @@
       const bytes=new Uint8Array(18);window.crypto.getRandomValues(bytes);
       const code=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");
       const meetingUrl="https://"+domain+"/HawzaJafarSadiq-"+String(lesson.id).replace(/-/g,"")+"-"+code;
+      const jwt=await window.HAWZA_GET_MEETING_TOKEN(lesson.id);
+      if(typeof jwt!=="string"||jwt.length<20)throw new Error("تعذر إصدار رمز آمن للقاعة؛ لم نعلن بدء المحاضرة.");
       const r=await window.hawzaClient.from("lessons").update({status:"live",meeting_url:meetingUrl}).eq("id",lesson.id).select("id").single();
-      if(r.error)throw r.error;await window.loadCloudWorkspace?.();window.showPage?.("classroom");await enterConference(lessonNow()||{...lesson,meetingUrl,kind:"مباشر"});
+      if(r.error)throw r.error;await window.loadCloudWorkspace?.();window.showPage?.("classroom");await enterConference(lessonNow()||{...lesson,meetingUrl,kind:"مباشر"},jwt);
     }catch(e){window.toast?.(e.message||"تعذر بدء المحاضرة.");}
   }
   async function joinConference(){try{const lesson=lessonNow();if(!lesson)throw new Error("لم يتم العثور على الدرس الحالي.");await enterConference(lesson);}catch(e){window.toast?.(e.message||"تعذر فتح القاعة.");}}
