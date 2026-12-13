@@ -7,10 +7,10 @@ All work described here is staged on the development branch `feature/complete-li
 - `hawza-live-classroom.js`: private Jitsi room flow. It checks the configured host, generates a unique room name, and passes that exact room name to the server-side token issuer before setting the lesson live. The server and domain are not yet provisioned.
 - `hawza-audio-recorder.js`: microphone recording and attaching a lesson audio file, subject to the existing 4 MB lesson attachment limit. This records lesson audio; it is not itself a live call.
 - `hawza-notifications.js`: in-app notification bell, unread counter, toast and refresh while the app is open.
-- `hawza-push.js`: Capacitor native push registration, user permission request, FCM token registration with Neon, foreground handling, tap navigation and token removal during logout. The enable button mounts inside the existing notification panel.
+- `hawza-push.js`: Capacitor native push registration, user permission request, FCM token registration with Neon, foreground handling, tap navigation and token removal during logout. The enable button mounts inside the existing notification panel. The app packages the Capacitor push plugins locally during the web-asset build; it no longer downloads native plugin modules at runtime.
 - `workers/hawza-push/`: Cloudflare Worker source that reads the private delivery outbox, calls Firebase FCM HTTP v1, records success per device, retries temporary errors, and disables tokens FCM reports as unregistered.
 - `scripts/copy-web.mjs`: copies the feature JavaScript files into Capacitor's `www` folder, so the Android package actually includes them.
-- Android workflow: includes CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS and POST_NOTIFICATIONS permissions; it also accepts the optional Firebase Android config Actions secret.
+- Android workflow: includes CAMERA, RECORD_AUDIO, MODIFY_AUDIO_SETTINGS and POST_NOTIFICATIONS permissions; it validates the optional Firebase Android config Actions secret against the package ID. The Capacitor Firebase guide requires the Android `google-services.json` in `android/app/`; this project receives it from the protected GitHub Actions secret at build time.
 
 Neon now contains:
 - `device_tokens`: device token storage scoped to the signed-in profile.
@@ -31,13 +31,15 @@ Push delivery while the app is closed is not active until Firebase and the Worke
 3. Create a Firebase service account with permission to send FCM messages. Add the entire JSON as the Cloudflare Worker secret `FIREBASE_SERVICE_ACCOUNT`; never paste the private key into chat or the repository.
 4. Configure the Cloudflare Worker secrets `DATABASE_URL` (the restricted `hawza_push_worker` database connection) and `CRON_SECRET`, build and deploy the Worker, and add a once-per-minute Cron Trigger.
 
-The FCM client plugin versions are pinned to Capacitor 7's compatible major version. Android 13 and later also require the user to grant notification permission at runtime; the app asks through its explicit enable-notifications control.
+The FCM client plugin versions are pinned to Capacitor 7's compatible major version and bundled into the Capacitor web directory. Android 13 and later also require the user to grant notification permission at runtime; the app asks through its explicit enable-notifications control. FCM background notification delivery still requires a valid Firebase Android config, a registered device token, the deployed push Worker, and its Firebase service-account secret. Android will route notification payloads to its system tray when the app is backgrounded; force-stopping the app can require reopening it before messages resume.
 
 ## Video and audio call
 
-The Jitsi user interface and room/JWT matching logic are staged. Actual calling still needs a private Jitsi/JaaS domain and an authenticated server endpoint that validates the user's class membership and issues short-lived room-specific JWTs. The signing key must stay on the server. No public anonymous meeting room is used for production.
+The Jitsi user interface and room/JWT matching logic are staged. The video-token Worker validates Neon Auth against the branch JWKS, checks class membership/teacher assignment, and issues five-minute room-bound JWTs. Its Jitsi subject claim is bound to the exact public hostname used in the meeting URL; wildcard room claims are not issued.
 
-The lesson audio recorder is available as a separate feature; in-call microphone and camera functionality will work only after the actual meeting service is connected and tested.
+Actual calling still needs a privately administered Jitsi server with JWT authentication and working WebRTC media networking, plus the Worker variables/secrets and the app's public Worker/domain settings. Jitsi's `token_affiliation` role module must be active so only assigned teachers/admins become moderators; automatic first-participant ownership must be disabled and teacher/student roles tested separately. The signing key must stay on the server/Worker. No public anonymous meeting room is used for production.
+
+The lesson audio recorder is available as a separate feature; in-call microphone and camera functionality will work only after the actual meeting service is connected and tested on Android hardware.
 
 ## Build policy
 
