@@ -1,0 +1,41 @@
+name: Build Hawza Push Worker
+on:
+  push:
+    branches:
+      - feature/complete-live-resources
+    paths:
+      - "workers/hawza-push/**"
+      - ".github/workflows/build-hawza-push.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: workers/hawza-push
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: feature/complete-live-resources
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: workers/hawza-push/package-lock.json
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: Bundle Worker
+        run: npm run build
+      - name: Upload compiled Worker
+        uses: actions/upload-artifact@v4
+        with:
+          name: hawza-push-worker-dist
+          path: workers/hawza-push/dist/index.js
+          if-no-files-found: error
+          retention-days: 7
