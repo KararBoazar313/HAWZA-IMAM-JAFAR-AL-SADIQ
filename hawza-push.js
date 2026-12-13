@@ -1,27 +1,17 @@
 /* Native Firebase Cloud Messaging bridge for the Hawza Android/iOS apps. */
+import { Capacitor } from "@capacitor/core";
+import { PushNotifications } from "@capacitor/push-notifications";
+import { FCM } from "@capacitor-community/fcm";
 (() => {
   "use strict";
   const $ = id => document.getElementById(id);
   const profile = () => typeof currentProfile !== "undefined" ? currentProfile : null;
-  const isNative = () => Boolean(window.Capacitor?.isNativePlatform?.());
-  const platform = () => window.Capacitor?.getPlatform?.() === "ios" ? "ios" : "android";
-  let PushNotifications = null, FCM = null, loading = null, listenersReady = false;
+  const isNative = () => Boolean(Capacitor.isNativePlatform());
+  const platform = () => Capacitor.getPlatform() === "ios" ? "ios" : "android";
+  let listenersReady = false;
   let lastToken = null, registering = false, requestedByUser = false;
 
   function toast(message) { window.toast?.(message); }
-
-  async function loadPlugins() {
-    if (PushNotifications && FCM) return;
-    if (!loading) loading = Promise.all([
-      import("https://esm.sh/@capacitor/push-notifications@7"),
-      import("https://esm.sh/@capacitor-community/fcm@7")
-    ]).then(([push, fcm]) => {
-      PushNotifications = push.PushNotifications;
-      FCM = fcm.FCM;
-      if (!PushNotifications || !FCM) throw new Error("تعذر تحميل مكتبات إشعارات الهاتف.");
-    }).catch(error => { loading = null; throw error; });
-    await loading;
-  }
 
   async function saveToken(token) {
     if (!token || !window.hawzaClient || !profile()?.id) return false;
@@ -64,8 +54,7 @@
 
   async function installListeners() {
     if (listenersReady) return;
-    await loadPlugins();
-    listenersReady = true;
+    if (!PushNotifications || !FCM) throw new Error("تعذر تهيئة إضافات الإشعارات المثبتة داخل التطبيق.");
     await PushNotifications.addListener("registration", async event => {
       try { await saveToken(event?.value); }
       catch (error) { toast(error.message || "تعذر حفظ رمز إشعارات الهاتف."); }
@@ -87,6 +76,7 @@
       }
       window.showPage?.(isLesson ? "classroom" : "messages");
     });
+    listenersReady = true;
   }
 
   async function registerWithPermission() {
