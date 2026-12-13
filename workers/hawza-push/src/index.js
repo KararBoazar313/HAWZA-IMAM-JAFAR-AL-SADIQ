@@ -150,11 +150,19 @@ async function processJob(sql, account, job) {
     [job.id, job.recipient_id]
   );
 
+  await sql.query(
+    "UPDATE public.push_deliveries AS delivery SET status='invalid', last_error='Device token is disabled.', updated_at=now() " +
+    "FROM public.device_tokens AS device " +
+    "WHERE delivery.device_token_id=device.id AND delivery.outbox_id=$1 AND device.enabled=false " +
+    "AND delivery.status IN ('pending','failed','processing')",
+    [job.id]
+  );
+
   const deliveries = await sql.query(
     "SELECT delivery.id AS delivery_id, delivery.attempts, device.id AS device_id, device.token " +
     "FROM public.push_deliveries AS delivery " +
     "JOIN public.device_tokens AS device ON device.id=delivery.device_token_id " +
-    "WHERE delivery.outbox_id=$1 AND ((delivery.status IN ('pending','failed') AND delivery.next_attempt_at<=now()) " +
+    "WHERE delivery.outbox_id=$1 AND device.enabled=true AND ((delivery.status IN ('pending','failed') AND delivery.next_attempt_at<=now()) " +
     "OR (delivery.status='processing' AND delivery.updated_at<now()-interval '5 minutes')) AND delivery.attempts<$2",
     [job.id, MAX_ATTEMPTS]
   );
