@@ -1,0 +1,37 @@
+name: Deploy Hawza Push Worker
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout development branch
+        uses: actions/checkout@v4
+        with:
+          ref: feature/complete-live-resources
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        working-directory: workers/hawza-push
+        run: npm install --no-audit --no-fund
+
+      - name: Build Worker
+        working-directory: workers/hawza-push
+        run: npm run build
+
+      - name: Deploy Worker to Cloudflare
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 0ac776cbff2441a7d01ecd02cc356d16
+          workingDirectory: workers/hawza-push
+          command: deploy
