@@ -29,7 +29,7 @@ Push delivery while the app is closed is not active until Firebase and the Worke
 1. Create a Firebase project and register an Android app with package ID `com.kararboazar313.hawza.jafarsadiq`.
 2. Download its `google-services.json`. On Windows PowerShell, with the file in Downloads, copy its Base64 content to the clipboard:
    ```powershell
-   $path = Join-Path $HOME 'Downloads\\google-services.json'
+   $path = Join-Path $HOME 'Downloads/google-services.json'
    [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) | Set-Clipboard
    ```
    In GitHub, open the repository **Settings → Secrets and variables → Actions → New repository secret**. Set the name to `GOOGLE_SERVICES_JSON_BASE64`, paste the clipboard content as its value, and save. Do not commit the JSON file.

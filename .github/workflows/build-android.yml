@@ -100,7 +100,7 @@ jobs:
           if (!source.includes('com.google.gms:google-services:')) {
             throw new Error('Capacitor Android template is missing the Google Services plugin classpath.');
           }
-          const updated = source.replace(/com\\.google\\.gms:google-services:[0-9.]+/, 'com.google.gms:google-services:4.6.0');
+          const updated = source.replace(/com[.]google[.]gms:google-services:[0-9.]+/, 'com.google.gms:google-services:4.6.0');
           fs.writeFileSync(path, updated);
           if (!updated.includes('com.google.gms:google-services:4.6.0')) {
             throw new Error('Could not set the Google Services Gradle plugin version.');
