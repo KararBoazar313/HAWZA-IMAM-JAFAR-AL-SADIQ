@@ -7,7 +7,8 @@ on:
       - 'index.html'
       - 'hawza-*.js'
       - 'sw.js'
-      - 'scripts/copy-web.mjs'
+      - 'scripts/**'
+      - 'package.json'
       - '.github/workflows/verify-hawza-web-assets.yml'
   workflow_dispatch:
 jobs:
@@ -18,19 +19,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Install build dependencies
+        run: npm install --no-audit --no-fund
       - name: Check JavaScript syntax
         run: |
           set -euo pipefail
           node --check hawza-live-classroom.js
           node --check hawza-audio-recorder.js
           node --check hawza-notifications.js
-          node --check hawza-push.js
-      - name: Copy Capacitor web assets
-        run: node scripts/copy-web.mjs
-      - name: Confirm every feature module reached the Capacitor web directory
+          node --input-type=module --check < hawza-push.js
+          node --check scripts/build-push.mjs
+      - name: Build Capacitor web assets and bundle native push plugins
+        run: npm run copy:web
+      - name: Confirm every feature module and the bundled push code are present
         run: |
           set -euo pipefail
-          for file in index.html manifest.json sw.js hawza-live-classroom.js hawza-audio-recorder.js hawza-notifications.js hawza-push.js; do
+          for file in index.html manifest.json sw.js hawza-live-classroom.js hawza-audio-recorder.js hawza-notifications.js hawza-video-config.js hawza-video-client.js hawza-push.js; do
             test -s "www/$file"
           done
-          echo "All Capacitor web assets are present."
+          ! grep -q 'https://esm.sh/' www/hawza-push.js
+          echo "All Capacitor web assets and locally bundled native push plugins are present."
