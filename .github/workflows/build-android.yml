@@ -85,7 +85,27 @@ jobs:
           if (!matches) {
             throw new Error('google-services.json package name does not match ' + expected);
           }
-          console.log('Firebase Android configuration verified for the Hawza package ID.');
+          const expectedProjectId = 'hawze-alemam';
+          if (config.project_info?.project_id !== expectedProjectId) {
+            throw new Error('google-services.json project ID does not match ' + expectedProjectId);
+          }
+          console.log('Firebase Android configuration verified for the Hawza package ID and project.');
+          NODE
+          # Capacitor 7 already includes the Google Services Gradle plugin hook.
+          # Align its version with the current Firebase Android setup guide.
+          node <<'NODE'
+          const fs = require('fs');
+          const path = 'android/build.gradle';
+          const source = fs.readFileSync(path, 'utf8');
+          if (!source.includes('com.google.gms:google-services:')) {
+            throw new Error('Capacitor Android template is missing the Google Services plugin classpath.');
+          }
+          const updated = source.replace(/com\\.google\\.gms:google-services:[0-9.]+/, 'com.google.gms:google-services:4.6.0');
+          fs.writeFileSync(path, updated);
+          if (!updated.includes('com.google.gms:google-services:4.6.0')) {
+            throw new Error('Could not set the Google Services Gradle plugin version.');
+          }
+          console.log('Google Services Gradle plugin configured at 4.6.0.');
           NODE
       - name: Add verified in-app Android updater
         shell: bash

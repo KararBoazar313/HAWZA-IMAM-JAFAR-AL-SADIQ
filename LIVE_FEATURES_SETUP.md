@@ -27,7 +27,12 @@ The existing database notification triggers produce in-app notifications for cla
 Push delivery while the app is closed is not active until Firebase and the Worker are configured and deployed. The database queue and code are ready, but no real phone token has been tested.
 
 1. Create a Firebase project and register an Android app with package ID `com.kararboazar313.hawza.jafarsadiq`.
-2. Download its `google-services.json` and save its base64 content as the GitHub Actions secret `GOOGLE_SERVICES_JSON_BASE64`. Do not commit the JSON file.
+2. Download its `google-services.json`. On Windows PowerShell, with the file in Downloads, copy its Base64 content to the clipboard:
+   ```powershell
+   $path = Join-Path $HOME 'Downloads\\google-services.json'
+   [Convert]::ToBase64String([IO.File]::ReadAllBytes($path)) | Set-Clipboard
+   ```
+   In GitHub, open the repository **Settings → Secrets and variables → Actions → New repository secret**. Set the name to `GOOGLE_SERVICES_JSON_BASE64`, paste the clipboard content as its value, and save. Do not commit the JSON file.
 3. Create a Firebase service account with permission to send FCM messages. Add the entire JSON as the Cloudflare Worker secret `FIREBASE_SERVICE_ACCOUNT`; never paste the private key into chat or the repository.
 4. Configure the Cloudflare Worker secrets `DATABASE_URL` (the restricted `hawza_push_worker` database connection) and `CRON_SECRET`, build and deploy the Worker, and add a once-per-minute Cron Trigger.
 
