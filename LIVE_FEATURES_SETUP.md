@@ -49,3 +49,18 @@ The lesson audio recorder is available as a separate feature; in-call microphone
 ## Build policy
 
 Do not merge this feature branch into `main` or run the Android APK workflow until Firebase configuration, the push Worker deployment, the private meeting service, and a code review are complete. The user asked to build the APK once after the requested functions are finished, not after each code change.
+
+
+## External meeting provider fallback (December 2026)
+
+The lesson model already stores `meeting_url`. The classroom UI accepts a teacher/admin-provided HTTPS meeting link and displays an explicit **Open meeting on external platform** action. This is a link handoff only: it opens the provider in the browser/app; it is not an embedded in-app conference and does not imply API integration.
+
+Research status:
+- Gharar (`gharar.ir`): public search found its meeting landing page and share-link patterns, but no official public developer API/SDK/iframe documentation or verifiable current permanent-free terms. Do not claim in-app embedding, open-source status, or guaranteed free use without confirmation from Gharar support.
+- iRoom: has official developer API docs for room creation, members, reports and artifacts, but its API requires a paid licence. It is not a zero-cost option for this Hawza requirement. See https://iroom.live/docs/developer-api/guide and https://iroom.live/pricing.
+- Jitsi: its official External API supports embedding Jitsi into an app, but Jitsi explicitly says the public `meet.jit.si` service is for testing integrations and is not intended for production apps. Use a self-hosted deployment for production. See https://jitsi.org/api/.
+- HiData's Iran VPS offer is a 24-hour trial only; it is not a permanent free server. See https://hidata.org/en/vps/free/.
+
+Do not switch the production provider or populate `hawza-video-config.js` until the provider's current cost, integration permission, access from Iranian ISPs without VPN, and 40-participant audio/video behavior are confirmed.
+
+The current external-link path is deliberately a temporary fallback. Production-grade in-app conferencing still requires a supported API/SDK or a Jitsi deployment with a continuously available server and network capacity.
