@@ -48,7 +48,7 @@
     const join = hasPrivateRoom
       ? '<button class="btn primary" type="button" onclick="hawzaJoinConference()">🎥 دخول القاعة المرئية</button>'
       : externalUrl
-        ? '<span class="tag">رابط الاجتماع الخارجي موجود بتفاصيل الدرس</span>'
+        ? '<a class="btn primary" href="' + esc(externalUrl) + '" target="_blank" rel="noopener noreferrer">فتح الاجتماع على المنصة الخارجية</a>'
         : isManager && serviceReady()
           ? '<button class="btn primary" type="button" onclick="hawzaStartConference()">🎥 بدء اتصال الفيديو للمجموعة</button>'
           : '<span class="tag gold">' + (isManager ? "خدمة الاتصال الآمن غير مهيّأة بعد" : "بانتظار بدء الأستاذ للقاعة") + '</span>';
@@ -74,7 +74,7 @@
       } else {
         const externalUrl = getExternalMeetingUrl(lesson);
         html = html.replace(meetingAnchor, externalUrl
-          ? '<a class="btn primary" href="' + esc(externalUrl) + '" target="_blank" rel="noopener noreferrer">فتح رابط الاجتماع الخارجي</a>'
+          ? ""
           : '<span class="tag gold">لم يحدد رابط اجتماع آمن بعد</span>');
       }
       html = html.replace(/<button onclick="requestMedia\('audio'\)">اختبار إذن المايك<\/button>/, "");
