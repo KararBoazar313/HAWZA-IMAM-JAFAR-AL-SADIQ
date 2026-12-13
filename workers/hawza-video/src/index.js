@@ -41,8 +41,7 @@ function requireConfig(env) {
     "NEON_AUTH_JWKS_URL",
     "JITSI_DOMAIN",
     "JITSI_APP_ID",
-    "JITSI_APP_SECRET",
-    "JITSI_SUBJECT"
+    "JITSI_APP_SECRET"
   ];
   const missing = required.filter(name => !env[name]);
   if (missing.length) throw new Error("Video token worker configuration is incomplete.");
@@ -55,15 +54,11 @@ function requireConfig(env) {
   if (!/^(?=.{1,253}$)[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?$/.test(jitsiDomain) || jitsiDomain.includes("..")) {
     throw new Error("Jitsi domain configuration is invalid.");
   }
-  if (String(env.JITSI_SUBJECT).trim() === "*" || !String(env.JITSI_SUBJECT).trim()) {
-    throw new Error("Jitsi XMPP subject must be a specific domain.");
-  }
   return {
     issuer: authBase.origin,
     jwksUrl: jwksUrl.toString(),
     jitsiDomain,
-    appId: String(env.JITSI_APP_ID).trim(),
-    subject: String(env.JITSI_SUBJECT).trim()
+    appId: String(env.JITSI_APP_ID).trim()
   };
 }
 
@@ -205,7 +200,7 @@ async function createJitsiToken(user, roomName, config, env) {
     .setProtectedHeader({ alg: "HS256", typ: "JWT" })
     .setIssuer(config.appId)
     .setAudience(config.appId)
-    .setSubject(config.subject)
+    .setSubject(config.jitsiDomain)
     .setIssuedAt(now)
     .setNotBefore(now - 5)
     .setExpirationTime(now + 300)
