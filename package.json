@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cross-platform app for Hawza Imam Ja'far al-Sadiq",
   "scripts": {
-    "copy:web": "node scripts/copy-web.mjs",
+    "copy:web": "node scripts/copy-web.mjs && node scripts/build-push.mjs",
     "cap:sync": "npm run copy:web && cap sync",
     "android:open": "cap open android",
     "ios:open": "cap open ios"
@@ -17,6 +17,7 @@
   "devDependencies": {
     "@capacitor/cli": "^7.4.3",
     "@capacitor/android": "^7.4.3",
-    "@capacitor/ios": "^7.4.3"
+    "@capacitor/ios": "^7.4.3",
+    "esbuild": "^0.25.0"
   }
 }
